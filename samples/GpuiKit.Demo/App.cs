@@ -33,6 +33,7 @@ public class App : Application
             var i = Array.IndexOf(args, "--screenshot");
             if (i >= 0 && i + 1 < args.Length)
             {
+                window.Height = 1900; // tall enough that the whole gallery fits in one capture
                 if (args.Contains("dark")) window.RequestedThemeVariant = ThemeVariant.Dark;
                 window.Opened += async (_, _) =>
                 {

@@ -1,0 +1,246 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:GpuiKit.Avalonia.Controls">
+
+  <!-- ===== Switch ===== -->
+  <ControlTheme x:Key="{x:Type c:GkSwitch}" TargetType="c:GkSwitch">
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="22" />
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Background="Transparent">
+          <Border Name="Track" CornerRadius="{DynamicResource GkRadiusFull}" Background="{DynamicResource GkSwitchBackground}"
+                  BorderBrush="Transparent" BorderThickness="2" />
+          <Ellipse Name="Thumb" Width="16" Height="16" HorizontalAlignment="Left" Margin="3,0,0,0"
+                   Fill="{DynamicResource GkBackground}" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:checked /template/ Border#Track">
+      <Setter Property="Background" Value="{DynamicResource GkPrimaryBackground}" />
+    </Style>
+    <Style Selector="^:checked /template/ Ellipse#Thumb">
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="Margin" Value="0,0,3,0" />
+      <Setter Property="Fill" Value="{DynamicResource GkPrimaryForeground}" />
+    </Style>
+    <Style Selector="^:focus-visible /template/ Border#Track">
+      <Setter Property="BorderBrush" Value="{DynamicResource GkRing}" />
+    </Style>
+    <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.5" /></Style>
+  </ControlTheme>
+
+  <!-- ===== CheckBox ===== -->
+  <ControlTheme x:Key="{x:Type c:GkCheckBox}" TargetType="c:GkCheckBox">
+    <Setter Property="Foreground" Value="{DynamicResource GkForeground}" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" />
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Orientation="Horizontal" Spacing="8" Background="Transparent">
+          <Border Name="Box" Width="16" Height="16" CornerRadius="{DynamicResource GkRadiusSm}" VerticalAlignment="Center"
+                  BorderThickness="1" BorderBrush="{DynamicResource GkInputBorder}" Background="Transparent">
+            <Path Name="Tick" Data="M3,8 L6.5,11.5 L13,4.5" Stroke="{DynamicResource GkPrimaryForeground}" StrokeThickness="2"
+                  StrokeLineCap="Round" StrokeJoin="Round" IsVisible="False" Stretch="Uniform" Margin="2" />
+          </Border>
+          <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" RecognizesAccessKey="True" />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:checked /template/ Border#Box">
+      <Setter Property="Background" Value="{DynamicResource GkPrimaryBackground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource GkPrimaryBackground}" />
+    </Style>
+    <Style Selector="^:checked /template/ Path#Tick"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:focus-visible /template/ Border#Box"><Setter Property="BorderBrush" Value="{DynamicResource GkRing}" /></Style>
+    <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.5" /></Style>
+  </ControlTheme>
+
+  <!-- ===== RadioButton ===== -->
+  <ControlTheme x:Key="{x:Type c:GkRadioButton}" TargetType="c:GkRadioButton">
+    <Setter Property="Foreground" Value="{DynamicResource GkForeground}" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" />
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Orientation="Horizontal" Spacing="8" Background="Transparent">
+          <Panel Width="16" Height="16" VerticalAlignment="Center">
+            <Ellipse Name="Ring" Stroke="{DynamicResource GkInputBorder}" StrokeThickness="1" Fill="Transparent" />
+            <Ellipse Name="Dot" Width="8" Height="8" Fill="{DynamicResource GkPrimaryBackground}" IsVisible="False" />
+          </Panel>
+          <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" RecognizesAccessKey="True" />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:checked /template/ Ellipse#Dot"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:checked /template/ Ellipse#Ring"><Setter Property="Stroke" Value="{DynamicResource GkPrimaryBackground}" /></Style>
+    <Style Selector="^:focus-visible /template/ Ellipse#Ring"><Setter Property="Stroke" Value="{DynamicResource GkRing}" /></Style>
+    <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.5" /></Style>
+  </ControlTheme>
+
+  <!-- ===== Slider (horizontal) ===== -->
+  <ControlTheme x:Key="{x:Type c:GkSlider}" TargetType="c:GkSlider">
+    <Setter Property="MinHeight" Value="20" />
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid Background="Transparent" MinHeight="20">
+          <Border Height="6" CornerRadius="{DynamicResource GkRadiusFull}" Background="{DynamicResource GkMutedBackground}"
+                  VerticalAlignment="Center" />
+          <Track Name="PART_Track" Orientation="{TemplateBinding Orientation}" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                 Value="{TemplateBinding Value, Mode=TwoWay}" IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                 VerticalAlignment="Center">
+            <Track.DecreaseButton>
+              <RepeatButton Name="PART_DecreaseButton" Focusable="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="{DynamicResource GkSliderBarBackground}">
+                <RepeatButton.Template>
+                  <ControlTemplate>
+                    <Border Height="6" CornerRadius="{DynamicResource GkRadiusFull}" Background="{TemplateBinding Background}" />
+                  </ControlTemplate>
+                </RepeatButton.Template>
+              </RepeatButton>
+            </Track.DecreaseButton>
+            <Track.IncreaseButton>
+              <RepeatButton Name="PART_IncreaseButton" Focusable="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                <RepeatButton.Template>
+                  <ControlTemplate><Border Background="Transparent" /></ControlTemplate>
+                </RepeatButton.Template>
+              </RepeatButton>
+            </Track.IncreaseButton>
+            <Thumb Name="PART_Thumb" Width="16" Height="16">
+              <Thumb.Template>
+                <ControlTemplate>
+                  <Ellipse Fill="{DynamicResource GkSliderThumbBackground}" Stroke="{DynamicResource GkPrimaryBackground}" StrokeThickness="2" />
+                </ControlTemplate>
+              </Thumb.Template>
+            </Thumb>
+          </Track>
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.5" /></Style>
+  </ControlTheme>
+
+  <!-- ===== ProgressBar ===== -->
+  <ControlTheme x:Key="{x:Type c:GkProgressBar}" TargetType="c:GkProgressBar">
+    <Setter Property="Height" Value="8" />
+    <Setter Property="Minimum" Value="0" />
+    <Setter Property="Maximum" Value="100" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Track" CornerRadius="{DynamicResource GkRadiusFull}" Background="{DynamicResource GkMutedBackground}"
+                ClipToBounds="True">
+          <Border Name="PART_Indicator" CornerRadius="{DynamicResource GkRadiusFull}" HorizontalAlignment="Left"
+                  Background="{DynamicResource GkProgressBarBackground}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <!-- ===== TextBox ===== -->
+  <ControlTheme x:Key="{x:Type c:GkTextBox}" TargetType="c:GkTextBox">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource GkForeground}" />
+    <Setter Property="CaretBrush" Value="{DynamicResource GkCaret}" />
+    <Setter Property="SelectionBrush" Value="{DynamicResource GkSelectionBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GkInputBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource GkRadiusMd}" />
+    <Setter Property="Padding" Value="10,7" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" />
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}">
+          <Panel>
+            <TextBlock Name="PART_Watermark" Text="{TemplateBinding PlaceholderText}" Opacity="0.55" IsVisible="False"
+                       Foreground="{DynamicResource GkMutedForeground}" VerticalAlignment="Center" />
+            <TextPresenter Name="PART_TextPresenter" Text="{TemplateBinding Text, Mode=TwoWay}"
+                           CaretIndex="{TemplateBinding CaretIndex}" SelectionStart="{TemplateBinding SelectionStart}"
+                           SelectionEnd="{TemplateBinding SelectionEnd}" CaretBrush="{TemplateBinding CaretBrush}"
+                           SelectionBrush="{TemplateBinding SelectionBrush}" SelectionForegroundBrush="{TemplateBinding SelectionForegroundBrush}"
+                           VerticalAlignment="Center" />
+          </Panel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:empty /template/ TextBlock#PART_Watermark"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:focus /template/ Border#Frame">
+      <Setter Property="BorderBrush" Value="{DynamicResource GkRing}" />
+    </Style>
+    <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.5" /></Style>
+  </ControlTheme>
+
+  <!-- ===== Tabs ===== -->
+  <ControlTheme x:Key="{x:Type c:GkTabControl}" TargetType="c:GkTabControl">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <DockPanel>
+          <Border DockPanel.Dock="Top" CornerRadius="{DynamicResource GkRadiusMd}" Background="{DynamicResource GkTabBarBackground}"
+                  Padding="3" HorizontalAlignment="Left">
+            <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+          </Border>
+          <ContentPresenter Name="PART_SelectedContentHost" Margin="0,12,0,0" Content="{TemplateBinding SelectedContent}"
+                            ContentTemplate="{TemplateBinding SelectedContentTemplate}" />
+        </DockPanel>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+  <ControlTheme x:Key="{x:Type c:GkTabItem}" TargetType="c:GkTabItem">
+    <Setter Property="Foreground" Value="{DynamicResource GkTabForeground}" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" />
+    <Setter Property="Padding" Value="12,5" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Pill" CornerRadius="{DynamicResource GkRadiusSm}" Background="Transparent" Padding="{TemplateBinding Padding}">
+          <ContentPresenter Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}"
+                            Foreground="{TemplateBinding Foreground}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:selected /template/ Border#Pill"><Setter Property="Background" Value="{DynamicResource GkTabActiveBackground}" /></Style>
+    <Style Selector="^:selected"><Setter Property="Foreground" Value="{DynamicResource GkTabActiveForeground}" /></Style>
+    <Style Selector="^:pointerover:not(:selected)"><Setter Property="Foreground" Value="{DynamicResource GkForeground}" /></Style>
+    <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.5" /></Style>
+  </ControlTheme>
+
+  <!-- Unstyled toggle used inside composite controls (no Fluent chrome) -->
+  <ControlTheme x:Key="GkPlainToggle" TargetType="ToggleButton">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ContentPresenter Content="{TemplateBinding Content}" Background="{TemplateBinding Background}"
+                          Padding="{TemplateBinding Padding}" HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <!-- ===== Expander / accordion item ===== -->
+  <ControlTheme x:Key="{x:Type c:GkExpander}" TargetType="c:GkExpander">
+    <Setter Property="Foreground" Value="{DynamicResource GkForeground}" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel>
+          <ToggleButton Name="PART_Toggle" Theme="{StaticResource GkPlainToggle}" IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}"
+                        Padding="0,10" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch">
+            <DockPanel LastChildFill="True">
+              <Path Name="Chevron" DockPanel.Dock="Right" Data="M2,4 L6,8 L10,4" RenderTransformOrigin="50%,50%" Stroke="{DynamicResource GkMutedForeground}" StrokeThickness="1.5"
+                    VerticalAlignment="Center" />
+              <ContentPresenter Content="{TemplateBinding Header}" Foreground="{TemplateBinding Foreground}" FontWeight="Medium" />
+            </DockPanel>
+          </ToggleButton>
+          <Border IsVisible="{TemplateBinding IsExpanded}" Padding="0,0,0,12">
+            <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" Foreground="{DynamicResource GkMutedForeground}" />
+          </Border>
+          <Border Height="1" Background="{DynamicResource GkBorder}" />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:expanded /template/ Path#Chevron"><Setter Property="RenderTransform" Value="scaleY(-1)" /></Style>
+  </ControlTheme>
+</ResourceDictionary>

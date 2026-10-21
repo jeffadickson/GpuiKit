@@ -6,6 +6,7 @@
       <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://GpuiKit.Avalonia/Controls/GkButton.axaml" />
         <ResourceInclude Source="avares://GpuiKit.Avalonia/Controls/GkDisplay.axaml" />
+        <ResourceInclude Source="avares://GpuiKit.Avalonia/Controls/GkInputs.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Styles.Resources>

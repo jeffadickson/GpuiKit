@@ -35,6 +35,8 @@ public class MainWindow : Window
         body.Children.Add(Section("Buttons", ButtonsRow()));
         body.Children.Add(Section("Badges & alerts", Feedback()));
         body.Children.Add(Section("Card, avatar, gauge, loading", Display()));
+        body.Children.Add(Section("Form controls", Inputs()));
+        body.Children.Add(Section("Tabs & accordion", TabsAndAccordion()));
         body.Children.Add(Section("Popover / Dialog", OverlayRow()));
         body.Children.Add(Section("Table (10,000 rows, virtualized)", Table()));
         root.Children.Add(new ScrollViewer { Content = body });
@@ -144,6 +146,56 @@ public class MainWindow : Window
                 new StackPanel { Spacing = 8, Children = { new GkAvatar { DisplayName = "Ada Lovelace" }, new GkAvatar { DisplayName = "Grace Hopper" } } },
                 gauges,
                 new StackPanel { Spacing = 8, Width = 140, Children = { new GkSpinner(), new GkSkeleton(), new GkSkeleton { Width = 90 } } },
+            },
+        };
+    }
+
+    private static Control Inputs()
+    {
+        var progress = new GkProgressBar { Value = 64 };
+        var slider = new GkSlider { Minimum = 0, Maximum = 100, Value = 64, Width = 260, HorizontalAlignment = HorizontalAlignment.Left };
+        slider.PropertyChanged += (_, e) => { if (e.Property == global::Avalonia.Controls.Primitives.RangeBase.ValueProperty) progress.Value = slider.Value; };
+        return new StackPanel
+        {
+            Spacing = 12,
+            Children =
+            {
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 24, Children =
+                {
+                    new GkSwitch { IsChecked = true }, new GkSwitch(),
+                    new GkCheckBox { Content = "Checked", IsChecked = true }, new GkCheckBox { Content = "Unchecked" },
+                    new GkRadioButton { Content = "One", IsChecked = true, GroupName = "r" }, new GkRadioButton { Content = "Two", GroupName = "r" },
+                } },
+                new GkTextBox { PlaceholderText = "Placeholder text", Width = 260, HorizontalAlignment = HorizontalAlignment.Left },
+                new GkTextBox { Text = "Filled value", Width = 260, HorizontalAlignment = HorizontalAlignment.Left },
+                slider,
+                new StackPanel { Width = 260, HorizontalAlignment = HorizontalAlignment.Left, Children = { progress } },
+            },
+        };
+    }
+
+    private static Control TabsAndAccordion()
+    {
+        var tabs = new GkTabControl
+        {
+            Items =
+            {
+                new GkTabItem { Header = "Account", Content = new TextBlock { Text = "Account settings" } },
+                new GkTabItem { Header = "Password", Content = new TextBlock { Text = "Change password" } },
+                new GkTabItem { Header = "Billing", Content = new TextBlock { Text = "Billing details" } },
+            },
+        };
+        return new StackPanel
+        {
+            Spacing = 12,
+            Children =
+            {
+                tabs,
+                new StackPanel { Width = 360, HorizontalAlignment = HorizontalAlignment.Left, Children =
+                {
+                    new GkExpander { Header = "Is it accessible?", IsExpanded = true, Content = new TextBlock { Text = "Yes. Keyboard and automation come from Avalonia." } },
+                    new GkExpander { Header = "Is it themed?", Content = new TextBlock { Text = "Yes, from the Gk theme brushes." } },
+                } },
             },
         };
     }

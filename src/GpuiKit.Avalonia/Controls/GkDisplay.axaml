@@ -145,7 +145,7 @@
   <!-- ===== Skeleton: pulsing muted block ===== -->
   <ControlTheme x:Key="{x:Type c:GkSkeleton}" TargetType="c:GkSkeleton">
     <Setter Property="Height" Value="16" />
-    <Setter Property="Background" Value="{DynamicResource GkSkeletonBackground}" />
+    <Setter Property="Background" Value="{DynamicResource GkMutedBackground}" />
     <Setter Property="CornerRadius" Value="{DynamicResource GkRadiusMd}" />
     <Setter Property="Template">
       <ControlTemplate>
@@ -194,5 +194,13 @@
         <Border Background="{TemplateBinding Background}" Height="{TemplateBinding Height}" />
       </ControlTemplate>
     </Setter>
+  </ControlTheme>
+
+  <!-- ===== Popover / Dialog: nothing is drawn in place; content is hosted in the overlay layer while open ===== -->
+  <ControlTheme x:Key="{x:Type c:GkPopover}" TargetType="c:GkPopover">
+    <Setter Property="Template"><ControlTemplate><Panel /></ControlTemplate></Setter>
+  </ControlTheme>
+  <ControlTheme x:Key="{x:Type c:GkDialog}" TargetType="c:GkDialog">
+    <Setter Property="Template"><ControlTemplate><Panel /></ControlTemplate></Setter>
   </ControlTheme>
 </ResourceDictionary>
