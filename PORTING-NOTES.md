@@ -56,3 +56,18 @@ Source: gpui-kit 0.8.0 (`crates/base/src`). Read-only reference lives in `../gpu
   `scrollbar.rs` usage and the Anchor names; gpui's source wasn't available. Covered by tests that pin my assumption.
 - `frame_insets` takes `Tiling?` (null = server decorations) instead of GPUI's `Decorations` enum.
 - Rust rounds the final child offset (`.round()`) in prepaint; that lives in the element and isn't ported.
+
+## Theming (Core + Avalonia spike)
+- Packages: Avalonia 12.1.4, Avalonia.Themes.Fluent 12.1.4, Avalonia.Controls.DataGrid 12.1.2 (all MIT, net8.0).
+  The UI test project uses xunit v3 + Avalonia.Headless.XUnit 12.1.4 (v12 headless requires xunit v3 and an Exe test project);
+  the Core test project stays on xunit 2.9.3.
+- Colours are 8-bit RGBA (`Rgba`), not HSLA. Rust does lightness maths on f32 HSLA; here `Darken` round-trips through
+  HSL and re-quantises to bytes, so results can differ by 1 per channel.
+- `ThemeColors.Parse` ports `try_parse_color`. Difference: an unparsable opacity after `/` is an error here; Rust ignores it.
+- `ThemeDerivation` ports only hover/active fallbacks for primary, secondary, danger (schema.rs ~L787-950). The other
+  ~100 fallbacks (list, table, tab, sidebar, ...) are NOT ported. `Over()` approximates gpui `blend` (source-over in sRGB);
+  gpui's source was unavailable, so it may differ.
+- Only solid colours; `ThemeToken.background` gradients/patterns are not supported. Highlight (syntax) themes not ported.
+- Semantic tokens: only the scalars (radius/spacing/typography/shadow) are ported; shadow colour is a fixed 16% black.
+- `GkPopover` positions via the ported `Positioner`. Differences from the Rust element: no `occlude` hitbox, no
+  animation, repositions on popup size change and on property change only (not when the trigger moves or the window resizes).

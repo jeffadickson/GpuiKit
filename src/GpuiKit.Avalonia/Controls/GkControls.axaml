@@ -1,0 +1,69 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:c="clr-namespace:GpuiKit.Avalonia.Controls">
+  <Styles.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://GpuiKit.Avalonia/Controls/GkButton.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Styles.Resources>
+
+  <!-- Default look for GkButton is primary. -->
+  <Style Selector="c|GkButton">
+    <Setter Property="Theme" Value="{StaticResource GkButtonPrimary}" />
+  </Style>
+
+  <!-- Popover surface -->
+  <Style Selector="Border.gk-popover">
+    <Setter Property="Background" Value="{DynamicResource GkPopoverBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GkBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource GkRadiusMd}" />
+    <Setter Property="Padding" Value="{DynamicResource GkPadMd}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource GkShadowMd}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource GkPopoverForeground}" />
+  </Style>
+
+  <!-- Dialog -->
+  <Style Selector="Border.gk-scrim">
+    <Setter Property="Background" Value="#80000000" />
+  </Style>
+  <Style Selector="Border.gk-dialog">
+    <Setter Property="Background" Value="{DynamicResource GkPopoverBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GkBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource GkRadiusLg}" />
+    <Setter Property="Padding" Value="{DynamicResource GkPadLg}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource GkShadowLg}" />
+  </Style>
+  <Style Selector="Border.gk-dialog TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource GkPopoverForeground}" />
+  </Style>
+  <Style Selector="TextBlock.gk-dialog-title">
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeLg}" />
+  </Style>
+
+  <!-- Table: DataGrid parts mapped to table.* tokens -->
+  <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+  <Style Selector="DataGrid.gk-table">
+    <Setter Property="Background" Value="{DynamicResource GkTableBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource GkForeground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GkBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource GkRadiusMd}" />
+    <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource GkTableRowBorder}" />
+    <Setter Property="RowBackground" Value="{DynamicResource GkTableBackground}" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" />
+  </Style>
+  <Style Selector="DataGrid.gk-table DataGridColumnHeader">
+    <Setter Property="Background" Value="{DynamicResource GkTableHeadBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource GkTableHeadForeground}" />
+  </Style>
+  <Style Selector="DataGrid.gk-table DataGridRow:pointerover /template/ Rectangle#BackgroundRectangle">
+    <Setter Property="Fill" Value="{DynamicResource GkTableHoverBackground}" />
+  </Style>
+  <Style Selector="DataGrid.gk-table DataGridRow:selected /template/ Rectangle#BackgroundRectangle">
+    <Setter Property="Fill" Value="{DynamicResource GkTableActiveBackground}" />
+  </Style>
+</Styles>

@@ -75,3 +75,48 @@ public class ThemeTests
         Assert.Equal(new ShadowToken(0, 4, 8, -2), t.Shadow.Md);
     }
 }
+
+public class ColorOpsTests
+{
+    [Fact]
+    public void DarkenScalesHslLightness()
+    {
+        // neutral-900 (#171717 = 23) darkened by 0.1: 23 * 0.9 = 20.7 -> 21 after 8-bit rounding
+        Assert.Equal(new Rgba(21, 21, 21), new Rgba(0x17, 0x17, 0x17).Darken(0.1f));
+        Assert.Equal(new Rgba(255, 255, 255).Darken(0.1f).R, new Rgba(255, 255, 255).Darken(0.1f).G);
+    }
+
+    [Fact]
+    public void HslRoundTripsForSaturatedColours()
+    {
+        var c = new Rgba(200, 60, 90);
+        var (h, s, l) = ColorOps.ToHsl(c);
+        Assert.Equal(c, ColorOps.FromHsl(h, s, l, 255));
+    }
+
+    [Fact]
+    public void OverCompositesAlpha()
+    {
+        var r = new Rgba(0, 0, 0, 128).Over(new Rgba(255, 255, 255));
+        Assert.InRange(r.R, 126, 128);
+        Assert.Equal(255, r.A);
+        Assert.Equal(new Rgba(1, 2, 3), new Rgba(1, 2, 3).Over(new Rgba(9, 9, 9)));
+    }
+
+    [Fact]
+    public void DerivedKeysAreAddedOnlyWhenMissing()
+    {
+        var colors = new Dictionary<string, Rgba>
+        {
+            ["background"] = new Rgba(255, 255, 255),
+            ["primary.background"] = new Rgba(23, 23, 23),
+            ["secondary.background"] = new Rgba(200, 200, 200),
+            ["secondary.hover.background"] = new Rgba(1, 1, 1),
+        };
+        var d = ThemeDerivation.WithDerived(colors, ThemeMode.Light);
+        Assert.True(d.ContainsKey("primary.hover.background"));
+        Assert.True(d.ContainsKey("primary.active.background"));
+        Assert.Equal(new Rgba(1, 1, 1), d["secondary.hover.background"]);
+        Assert.False(d.ContainsKey("danger.hover.background"));
+    }
+}

@@ -1,0 +1,74 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:GpuiKit.Avalonia.Controls">
+
+  <!-- Base: primary. Variants are ControlThemes BasedOn it, selected via Theme="{StaticResource GkButtonSecondary}". -->
+  <ControlTheme x:Key="GkButtonPrimary" TargetType="c:GkButton">
+    <Setter Property="Background" Value="{DynamicResource GkPrimaryBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource GkPrimaryForeground}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource GkRadiusMd}" />
+    <Setter Property="Padding" Value="16,8" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Root" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}"
+                BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                Padding="{TemplateBinding Padding}">
+          <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}"
+                            ContentTemplate="{TemplateBinding ContentTemplate}" Foreground="{TemplateBinding Foreground}"
+                            HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                            VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover /template/ Border#PART_Root">
+      <Setter Property="Background" Value="{DynamicResource GkPrimaryHoverBackground}" />
+    </Style>
+    <Style Selector="^:pressed /template/ Border#PART_Root">
+      <Setter Property="Background" Value="{DynamicResource GkPrimaryActiveBackground}" />
+    </Style>
+    <Style Selector="^:focus-visible /template/ Border#PART_Root">
+      <Setter Property="BorderBrush" Value="{DynamicResource GkRing}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="^:disabled">
+      <Setter Property="Opacity" Value="0.5" />
+    </Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="GkButtonSecondary" TargetType="c:GkButton" BasedOn="{StaticResource GkButtonPrimary}">
+    <Setter Property="Background" Value="{DynamicResource GkSecondaryBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource GkSecondaryForeground}" />
+    <Style Selector="^:pointerover /template/ Border#PART_Root">
+      <Setter Property="Background" Value="{DynamicResource GkSecondaryHoverBackground}" />
+    </Style>
+    <Style Selector="^:pressed /template/ Border#PART_Root">
+      <Setter Property="Background" Value="{DynamicResource GkSecondaryActiveBackground}" />
+    </Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="GkButtonDanger" TargetType="c:GkButton" BasedOn="{StaticResource GkButtonPrimary}">
+    <Setter Property="Background" Value="{DynamicResource GkDangerBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource GkDangerForeground}" />
+    <Style Selector="^:pointerover /template/ Border#PART_Root">
+      <Setter Property="Background" Value="{DynamicResource GkDangerHoverBackground}" />
+    </Style>
+    <Style Selector="^:pressed /template/ Border#PART_Root">
+      <Setter Property="Background" Value="{DynamicResource GkDangerActiveBackground}" />
+    </Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="GkButtonGhost" TargetType="c:GkButton" BasedOn="{StaticResource GkButtonPrimary}">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource GkForeground}" />
+    <Style Selector="^:pointerover /template/ Border#PART_Root">
+      <Setter Property="Background" Value="{DynamicResource GkAccentBackground}" />
+    </Style>
+    <Style Selector="^:pressed /template/ Border#PART_Root">
+      <Setter Property="Background" Value="{DynamicResource GkAccentBackground}" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>
