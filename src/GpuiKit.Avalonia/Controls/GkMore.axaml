@@ -214,4 +214,19 @@
       </ControlTemplate>
     </Setter>
   </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:GkSidebar}" TargetType="c:GkSidebar">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Frame" ClipToBounds="True" Background="{DynamicResource GkSidebarBackground}"
+                BorderBrush="{DynamicResource GkSidebarBorder}" BorderThickness="0,0,1,0" Width="255">
+          <DockPanel Width="{Binding ExpandedWidth, RelativeSource={RelativeSource TemplatedParent}}">
+            <ContentPresenter DockPanel.Dock="Top" Content="{TemplateBinding Header}" Padding="12" />
+            <ContentPresenter DockPanel.Dock="Bottom" Content="{TemplateBinding Footer}" Padding="12" />
+            <ScrollViewer><ContentPresenter Content="{TemplateBinding Body}" Padding="8" /></ScrollViewer>
+          </DockPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
 </ResourceDictionary>
