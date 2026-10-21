@@ -203,4 +203,29 @@
   <ControlTheme x:Key="{x:Type c:GkDialog}" TargetType="c:GkDialog">
     <Setter Property="Template"><ControlTemplate><Panel /></ControlTemplate></Setter>
   </ControlTheme>
+
+  <!-- ===== Pagination ===== -->
+  <ControlTheme x:Key="{x:Type c:GkPagination}" TargetType="c:GkPagination">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Name="PART_Items" Orientation="Horizontal" Spacing="4" />
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <!-- ===== Time field ===== -->
+  <ControlTheme x:Key="{x:Type c:GkTimeField}" TargetType="c:GkTimeField">
+    <Setter Property="Foreground" Value="{DynamicResource GkForeground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GkInputBorder}" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="Frame" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"
+                CornerRadius="{DynamicResource GkRadiusMd}" Padding="8,6" HorizontalAlignment="Left" MinHeight="34">
+          <StackPanel Name="PART_Segments" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:focus /template/ Border#Frame"><Setter Property="BorderBrush" Value="{DynamicResource GkRing}" /></Style>
+  </ControlTheme>
 </ResourceDictionary>

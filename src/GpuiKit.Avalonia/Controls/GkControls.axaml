@@ -20,6 +20,82 @@
     <Setter Property="Theme" Value="{StaticResource GkSeparator}" />
   </Style>
 
+  <!-- Pagination buttons -->
+  <Style Selector="Button.gk-pagination-button">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource GkForeground}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource GkRadiusMd}" />
+    <Setter Property="MinWidth" Value="34" />
+    <Setter Property="Height" Value="34" />
+    <Setter Property="Padding" Value="8,0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" />
+  </Style>
+  <Style Selector="Button.gk-pagination-button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource GkAccentBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource GkAccentForeground}" />
+  </Style>
+  <Style Selector="Button.gk-pagination-button.current /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource GkBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GkInputBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Button.gk-pagination-button:disabled"><Setter Property="Opacity" Value="0.4" /></Style>
+  <Style Selector="Button.gk-pagination-button /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource GkForeground}" />
+  </Style>
+  <Style Selector="TextBlock.gk-pagination-ellipsis">
+    <Setter Property="Foreground" Value="{DynamicResource GkMutedForeground}" />
+    <Setter Property="Margin" Value="0,0,0,6" />
+  </Style>
+
+  <!-- Time field segments -->
+  <Style Selector="TextBlock.gk-time-segment">
+    <Setter Property="Padding" Value="3,1" />
+    <Setter Property="MinWidth" Value="20" />
+    <Setter Property="TextAlignment" Value="Center" />
+  </Style>
+  <Style Selector="c|GkTimeField:focus TextBlock.gk-time-segment.selected">
+    <Setter Property="Background" Value="{DynamicResource GkPrimaryBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource GkPrimaryForeground}" />
+  </Style>
+  <Style Selector="TextBlock.gk-time-separator"><Setter Property="Foreground" Value="{DynamicResource GkMutedForeground}" /></Style>
+
+  <!-- Toasts -->
+  <Style Selector="Border.gk-toast">
+    <Setter Property="Background" Value="{DynamicResource GkPopoverBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GkBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource GkRadiusLg}" />
+    <Setter Property="Padding" Value="14,10" />
+    <Setter Property="BoxShadow" Value="{DynamicResource GkShadowMd}" />
+    <Setter Property="Transitions">
+      <Transitions><DoubleTransition Property="Opacity" Duration="0:0:0.2" /></Transitions>
+    </Setter>
+  </Style>
+  <Style Selector="Border.gk-toast:success"><Setter Property="BorderBrush" Value="{DynamicResource GkSuccessBackground}" /></Style>
+  <Style Selector="Border.gk-toast:warning"><Setter Property="BorderBrush" Value="{DynamicResource GkWarningBackground}" /></Style>
+  <Style Selector="Border.gk-toast:danger"><Setter Property="BorderBrush" Value="{DynamicResource GkDangerBackground}" /></Style>
+  <Style Selector="Border.gk-toast:info"><Setter Property="BorderBrush" Value="{DynamicResource GkInfoBackground}" /></Style>
+  <Style Selector="Border.gk-toast TextBlock.gk-toast-title">
+    <Setter Property="Foreground" Value="{DynamicResource GkPopoverForeground}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" />
+  </Style>
+  <Style Selector="Border.gk-toast TextBlock.gk-toast-message">
+    <Setter Property="Foreground" Value="{DynamicResource GkMutedForeground}" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeXs}" />
+  </Style>
+  <Style Selector="Button.gk-toast-close">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource GkMutedForeground}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Padding" Value="4" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeXs}" />
+  </Style>
+
   <!-- Popover surface -->
   <Style Selector="Border.gk-popover">
     <Setter Property="Background" Value="{DynamicResource GkPopoverBackground}" />

@@ -37,6 +37,7 @@ public class MainWindow : Window
         body.Children.Add(Section("Card, avatar, gauge, loading", Display()));
         body.Children.Add(Section("Form controls", Inputs()));
         body.Children.Add(Section("Tabs & accordion", TabsAndAccordion()));
+        body.Children.Add(Section("Pagination, time field, toasts", Composites()));
         body.Children.Add(Section("Popover / Dialog", OverlayRow()));
         body.Children.Add(Section("Table (10,000 rows, virtualized)", Table()));
         root.Children.Add(new ScrollViewer { Content = body });
@@ -196,6 +197,38 @@ public class MainWindow : Window
                     new GkExpander { Header = "Is it accessible?", IsExpanded = true, Content = new TextBlock { Text = "Yes. Keyboard and automation come from Avalonia." } },
                     new GkExpander { Header = "Is it themed?", Content = new TextBlock { Text = "Yes, from the Gk theme brushes." } },
                 } },
+            },
+        };
+    }
+
+    private GkToaster? _toaster;
+
+    private Control Composites()
+    {
+        var pager = new GkPagination { CurrentPage = 5, TotalPages = 20, VisiblePages = 7 };
+        var time = new GkTimeField { Precision = TimePrecision.Second, Time = new TimeOnly(9, 30, 15) };
+        var time12 = new GkTimeField { HourCycle = HourCycle.H12, Time = new TimeOnly(15, 5) };
+
+        var toastButtons = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        foreach (var v in new[] { GkVariant.Default, GkVariant.Success, GkVariant.Warning, GkVariant.Danger })
+        {
+            var b = new GkButton { Content = $"{v} toast" };
+            b.Theme = (ControlTheme)Application.Current!.FindResource("GkButtonSecondary")!;
+            b.Click += (_, _) =>
+            {
+                _toaster ??= new GkToaster(TopLevel.GetTopLevel(this)!);
+                _toaster.Show(new GkToast($"{v} notification", "Hover to pause; auto-hides after 5s.", v));
+            };
+            toastButtons.Children.Add(b);
+        }
+        return new StackPanel
+        {
+            Spacing = 12,
+            Children =
+            {
+                pager,
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children = { time, time12 } },
+                toastButtons,
             },
         };
     }
