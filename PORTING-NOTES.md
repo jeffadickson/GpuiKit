@@ -95,10 +95,7 @@ Source: gpui-kit 0.8.0 (`crates/base/src`). Read-only reference lives in `../gpu
 - `hex_string` truncates floats like Rust; `parse_hex` returns float RGBA, not HSLA, so the hue-equality assertion in the Rust test
   is checked via the byte-RGBA -> HSL conversion in `ColorOps`.
 - Toasts: lifecycle is faithful; the collapsed/stacked spring layout of `ToastStack` is NOT ported (plain expanded column).
-- Controls NOT ported from Rust components: accordion (mapped to Expander), combobox search, tree, command palette, sidebar, title bar,
-  status bar, menu/native_menu, hover_card, tooltip, carousel, inspector, speech, message list, questionnaire, nav_stack, scrollbar,
-  resizable, toolbar, toggle/toggle_group, color_picker UI, setting, searchable_list, description_list, form, marker, shimmer.
-  See COMPONENT-PLAN.md for the intended approach to each.
+- See "Second pass" below for what has been ported since; the list of components still NOT ported is at the end of this file.
 
 ## Integrations (Batch 4)
 - `GkCodeEditor` (AvaloniaEdit + TextMate), `GkMarkdown` (Markdown.Avalonia, headings via Markdig), `GkDiffView` (DiffPlex unified view),
@@ -120,3 +117,32 @@ Source: gpui-kit 0.8.0 (`crates/base/src`). Read-only reference lives in `../gpu
 - Found by screenshot, not by tests: an earlier version rendered the dialog at the top-left corner with no scrim. The layout tests
   added afterwards now pin centring, full-window scrim, edge anchoring, and that a `TextBlock` style does not recolour button labels.
 - The toast host is non-hit-testable (only the toast column is), so it does not block the app underneath.
+
+## Second pass (this iteration)
+Ported with their Rust tests (same-named xUnit tests, extras marked "Extra"):
+- `motion.rs` + `motion/*`: `Easing` (CSS keywords, cubic Bezier solver, steps, linear stops, custom), `Timing`, `Keyframes`, `Discrete`, `Stagger`;
+  `ValueTransition<T>` (retargeting, reversal shortening, reduced motion) and `PresenceTracker`. GPUI's frame clock is an explicit
+  millisecond tick. NOT ported: `Spring` (needs GPUI's integrator), `Sequence`, `MotionReveal`.
+- `virtual_list.rs::visible_range`, `auto_scroll.rs::compute_delta` -> `Scrolling`.
+- `tree.rs` -> `TreeModel`/`TreeItem` (selection, expand/collapse, keyboard, reveal). Mouse/drag Rust tests are covered at control level.
+- `command/` -> `CommandModel` (search, groups, separators, disabled-skipping navigation, set-by-path, cancel). Row *measuring* is UI.
+- `sidebar/` -> `SidebarLayout`, `SidebarAnimationState`, `SidebarMenuItemInfo`.
+- `input/base/mask_pattern.rs` -> `MaskPattern` (pattern + number masks, full-width normalization). Scalars (not UTF-16 units) are positions.
+- `input/base/cursor.rs`, `undo_manager.rs` -> `Selections`/`CursorSelection`, `UndoManager`. Offsets are UTF-16 units.
+  Not ported: the `Position` line/column test, `AutoClosedPairs` internals (carried as opaque objects).
+- `dock/dock_placement.rs`, `dock/active.rs` -> `DockSizing`, `Dock`, `ActiveTracker`; `DockPlacement` JSON tags asserted.
+- Controls on these models: `GkTree`, `GkCommand`, `GkSidebar`.
+
+Known divergences found this pass:
+- `TreeItem`: Rust `Clone` deep-copies children but keeps shared flags (`Rc<RefCell>`); here `Clone()` shares the child list too.
+- `GkCommand` observes `TextBox.TextProperty`; `TextChanged` was not raised for programmatic edits in the headless platform.
+- `GkSidebar` width animation is a `Transitions` entry, so its interpolated frames are untested (headless runs no animations);
+  tests assert the target width and hide/restore logic via `TargetWidth` and `CompletePendingHide()`.
+
+## Still NOT ported (honest list)
+Rust modules with logic that remain unported: `scrollbar` (23 tests, thumb geometry + motion), `overscroll`/`scroll_bounce` (rubber-banding physics),
+`Spring` and `Sequence`, `resizable`, `input/base` element/state/rope/movement/layout (the editing engine), `dock/dock_area`, `tab_group`,
+`state_convert`, `drag`, `carousel/state`, `questionnaire/state`, `color_picker` state, `form`, `tooltip`, `hover_card`, `popup`, `focus_trap`,
+`nav_stack`, `menu/*`, `setting`, `title_bar`, `marker`, `description_list`, `message_scroller`, `plot/*` (custom chart engine), `highlighter`, `diff`.
+Controls with no Avalonia counterpart yet: menu/context menu, tooltip, hover card, carousel, toggle group, toolbar, color picker UI, form, title bar,
+status bar, description list, scrollbar skin, resizable panels.

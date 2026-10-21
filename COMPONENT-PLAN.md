@@ -52,4 +52,5 @@ and every alternate-theme duplicate (Material/Metro/Poison/Crown/Forever/Hope va
   OtpInput, Select. Popover/Dialog/Table from the earlier spike.
 - Batch 4 done (first cut): code editor, markdown, diff, chart, dock.
 - Extensions host done (not a UI component).
-- Remaining (not started): see the "NOT ported" list in PORTING-NOTES.md.
+- Second pass done: motion engine, scrolling maths, tree, command palette, sidebar, mask patterns, text selections + undo manager, dock sizing.
+- Remaining (not started): see "Still NOT ported" at the end of PORTING-NOTES.md.
