@@ -171,6 +171,64 @@
   <Style Selector="Border.gk-sheet:bottom"><Setter Property="BorderThickness" Value="0,1,0,0" /></Style>
   <Style Selector="Border.gk-sheet TextBlock"><Setter Property="Foreground" Value="{DynamicResource GkPopoverForeground}" /></Style>
 
+  <!-- Calendar -->
+  <Style Selector="Button.gk-cal-nav, Button.gk-cal-title">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Foreground" Value="{DynamicResource GkPopoverForeground}" />
+    <Setter Property="Padding" Value="8,4" />
+  </Style>
+  <Style Selector="Button.gk-cal-nav /template/ ContentPresenter#PART_ContentPresenter, Button.gk-cal-title /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.gk-cal-nav:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.gk-cal-title:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource GkAccentBackground}" />
+  </Style>
+  <Style Selector="TextBlock.gk-cal-head">
+    <Setter Property="Foreground" Value="{DynamicResource GkMutedForeground}" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeXs}" />
+    <Setter Property="Margin" Value="0,0,0,4" />
+  </Style>
+  <Style Selector="Button.gk-cal-day, Button.gk-cal-cell">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="{DynamicResource GkRadiusMd}" />
+    <Setter Property="Foreground" Value="{DynamicResource GkPopoverForeground}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Height" Value="32" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" />
+  </Style>
+  <Style Selector="Button.gk-cal-day /template/ ContentPresenter#PART_ContentPresenter, Button.gk-cal-cell /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource GkPopoverForeground}" />
+  </Style>
+  <Style Selector="Button.gk-cal-day.outside /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource GkMutedForeground}" /></Style>
+  <Style Selector="Button.gk-cal-day:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.gk-cal-cell:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource GkAccentBackground}" />
+  </Style>
+  <Style Selector="Button.gk-cal-day.today /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource GkAccentBackground}" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="Button.gk-cal-day.selected /template/ ContentPresenter#PART_ContentPresenter, Button.gk-cal-cell.selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource GkPrimaryBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource GkPrimaryForeground}" />
+  </Style>
+  <Style Selector="Button.gk-date-trigger">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GkInputBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource GkRadiusMd}" />
+    <Setter Property="Padding" Value="10,7" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" />
+  </Style>
+  <Style Selector="Button.gk-date-trigger /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource GkForeground}" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
   <!-- Popover surface -->
   <Style Selector="Border.gk-popover">
     <Setter Property="Background" Value="{DynamicResource GkPopoverBackground}" />

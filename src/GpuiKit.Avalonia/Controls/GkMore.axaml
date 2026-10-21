@@ -77,4 +77,39 @@
   <ControlTheme x:Key="{x:Type c:GkSheet}" TargetType="c:GkSheet">
     <Setter Property="Template"><ControlTemplate><Panel /></ControlTemplate></Setter>
   </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:GkCalendar}" TargetType="c:GkCalendar">
+    <Setter Property="Foreground" Value="{DynamicResource GkForeground}" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border BorderBrush="{DynamicResource GkBorder}" BorderThickness="1" CornerRadius="{DynamicResource GkRadiusLg}"
+                Background="{DynamicResource GkPopoverBackground}" Padding="12" Width="280">
+          <StackPanel Spacing="8">
+            <DockPanel>
+              <Button Name="PART_Next" DockPanel.Dock="Right" Content="&gt;" Classes="gk-cal-nav" />
+              <Button Name="PART_Prev" DockPanel.Dock="Right" Content="&lt;" Classes="gk-cal-nav" />
+              <Button Name="PART_TitleButton" Classes="gk-cal-title" HorizontalAlignment="Left">
+                <TextBlock Name="PART_Title" FontWeight="SemiBold" Foreground="{DynamicResource GkPopoverForeground}" />
+              </Button>
+            </DockPanel>
+            <ContentControl Name="PART_Body" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:GkDatePicker}" TargetType="c:GkDatePicker">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <Button Name="PART_Trigger" Classes="gk-date-trigger" HorizontalAlignment="Left" MinWidth="220">
+            <TextBlock Text="{TemplateBinding DisplayText}" HorizontalAlignment="Left" />
+          </Button>
+          <c:GkPopover Name="PART_Popover" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
 </ResourceDictionary>
