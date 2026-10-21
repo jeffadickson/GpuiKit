@@ -131,6 +131,9 @@ Ported with their Rust tests (same-named xUnit tests, extras marked "Extra"):
 - `input/base/cursor.rs`, `undo_manager.rs` -> `Selections`/`CursorSelection`, `UndoManager`. Offsets are UTF-16 units.
   Not ported: the `Position` line/column test, `AutoClosedPairs` internals (carried as opaque objects).
 - `dock/dock_placement.rs`, `dock/active.rs` -> `DockSizing`, `Dock`, `ActiveTracker`; `DockPlacement` JSON tags asserted.
+- `dock/layout/{tree,edit,normalize}.rs` -> `PaneTree` (insert/remove/move/split/set_active/set_sizes + the 5 normalization rules, idempotent, converges in <=2 passes
+  on the adversarial tree). One process-wide node-id counter (Interlocked), as in Rust. `RootKind.Any` root collapse clones the child (Rust clones too).
+  `builder.rs` (`DockLayout`, GPUI-test-only) and `state_convert.rs`/`dock_area.rs` (entity reconciliation, serialization) are NOT ported.
 - Controls on these models: `GkTree`, `GkCommand`, `GkSidebar`.
 
 Known divergences found this pass:
