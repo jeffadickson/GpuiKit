@@ -186,4 +186,32 @@
     <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GkAccentBackground}" /></Style>
     <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GkAccentBackground}" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
   </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:GkTree}" TargetType="c:GkTree">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ListBox Name="PART_List" Classes="gk-list" Background="Transparent" BorderThickness="0" />
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:GkCommand}" TargetType="c:GkCommand">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{DynamicResource GkPopoverBackground}" BorderBrush="{DynamicResource GkBorder}" BorderThickness="1"
+                CornerRadius="{DynamicResource GkRadiusLg}" Width="420">
+          <DockPanel>
+            <Border DockPanel.Dock="Top" BorderBrush="{DynamicResource GkBorder}" BorderThickness="0,0,0,1" Padding="10,4">
+              <TextBox Name="PART_Search" Classes="gk-bare" PlaceholderText="{TemplateBinding Placeholder}" MinHeight="36" />
+            </Border>
+            <Panel>
+              <ListBox Name="PART_List" Classes="gk-list" MaxHeight="300" Background="Transparent" BorderThickness="0" Padding="4" />
+              <TextBlock Name="PART_Empty" Text="No results found." IsVisible="False" HorizontalAlignment="Center" Margin="0,24"
+                         Foreground="{DynamicResource GkMutedForeground}" FontSize="{DynamicResource GkFontSizeSm}" />
+            </Panel>
+          </DockPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
 </ResourceDictionary>

@@ -263,6 +263,36 @@
 
   <Style Selector="c|GkOtpInput:focus Border.gk-otp-cell.active"><Setter Property="BorderBrush" Value="{DynamicResource GkRing}" /></Style>
 
+  <!-- Lists: tree and command palette -->
+  <Style Selector="ListBox.gk-list ListBoxItem">
+    <Setter Property="Padding" Value="8,5" />
+    <Setter Property="CornerRadius" Value="{DynamicResource GkRadiusSm}" />
+    <Setter Property="Foreground" Value="{DynamicResource GkPopoverForeground}" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.gk-list ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource GkAccentBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource GkAccentForeground}" />
+  </Style>
+  <Style Selector="ListBox.gk-list ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource GkAccentBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource GkAccentForeground}" />
+  </Style>
+  <Style Selector="ListBox.gk-list ListBoxItem:disabled /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Opacity" Value="0.5" /></Style>
+  <Style Selector="ListBox.gk-list ListBoxItem.gk-command-heading">
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeXs}" />
+    <Setter Property="Padding" Value="8,8,8,2" />
+  </Style>
+  <Style Selector="ListBox.gk-list ListBoxItem.gk-command-heading /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource GkMutedForeground}" />
+    <Setter Property="Opacity" Value="1" />
+  </Style>
+  <Style Selector="ListBox.gk-list ListBoxItem.gk-command-sep"><Setter Property="Padding" Value="0,4" /></Style>
+  <Style Selector="Border.gk-command-rule"><Setter Property="Background" Value="{DynamicResource GkBorder}" /></Style>
+  <Style Selector="TextBlock.gk-tree-chevron"><Setter Property="Foreground" Value="{DynamicResource GkMutedForeground}" /><Setter Property="FontSize" Value="{DynamicResource GkFontSizeXs}" /></Style>
+  <Style Selector="StackPanel.gk-tree-row TextBlock"><Setter Property="Foreground" Value="{DynamicResource GkForeground}" /></Style>
+
   <!-- Popover surface -->
   <Style Selector="Border.gk-popover">
     <Setter Property="Background" Value="{DynamicResource GkPopoverBackground}" />
