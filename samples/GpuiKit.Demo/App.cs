@@ -19,6 +19,7 @@ public class App : Application
         {
             Source = new Uri("avares://GpuiKit.Avalonia/Controls/GkControls.axaml"),
         });
+        GpuiKit.Integrations.GkIntegrationStyles.Register(this);
         GkThemeManager.Apply(this, ThemeSet.Default());
     }
 

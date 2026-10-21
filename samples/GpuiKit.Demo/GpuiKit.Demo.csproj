@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\GpuiKit.Avalonia\GpuiKit.Avalonia.csproj" />
+      <ProjectReference Include="..\..\src\GpuiKit.Integrations\GpuiKit.Integrations.csproj" />
   </ItemGroup>
 
 </Project>

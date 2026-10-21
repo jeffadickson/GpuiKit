@@ -15,6 +15,7 @@ public class TestApp : Application
     {
         Styles.Add(new FluentTheme());
         Styles.Add(new StyleInclude(new Uri("avares://GpuiKit.Avalonia/")) { Source = new Uri("avares://GpuiKit.Avalonia/Controls/GkControls.axaml") });
+        GpuiKit.Integrations.GkIntegrationStyles.Register(this);
         GkThemeManager.Apply(this, ThemeSet.Default());
     }
 

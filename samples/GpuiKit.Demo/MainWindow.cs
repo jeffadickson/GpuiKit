@@ -8,6 +8,7 @@ using GpuiKit.Avalonia.Controls;
 using GpuiKit.Avalonia.Theming;
 using GpuiKit.Core;
 using GpuiKit.Core.Theming;
+using GpuiKit.Integrations;
 
 namespace GpuiKit.Demo;
 
@@ -28,8 +29,8 @@ public class MainWindow : Window
 
         var root = new DockPanel { Margin = new Thickness(16) };
         var top = Toolbar();
-        DockPanel.SetDock(top, Dock.Top);
-        DockPanel.SetDock(_status, Dock.Bottom);
+        DockPanel.SetDock(top, global::Avalonia.Controls.Dock.Top);
+        DockPanel.SetDock(_status, global::Avalonia.Controls.Dock.Bottom);
         _status.Margin = new Thickness(0, 8, 0, 0);
         root.Children.Add(top);
         root.Children.Add(_status);
@@ -45,6 +46,8 @@ public class MainWindow : Window
         body.Children.Add(Section("Tabs & accordion", TabsAndAccordion()));
         body.Children.Add(Section("Pagination, time field, toasts", Composites()));
         body.Children.Add(Section("Navigation & misc", Misc()));
+        body.Children.Add(Section("Calendar & date picker", Dates()));
+        body.Children.Add(Section("Integrations: editor, markdown, diff, chart", Integrations()));
         body.Children.Add(Section("Popover / Dialog", OverlayRow()));
         body.Children.Add(Section("Table (10,000 rows, virtualized)", Table()));
         root.Children.Add(new ScrollViewer { Content = body });
@@ -209,6 +212,42 @@ public class MainWindow : Window
     }
 
     private GkToaster? _toaster;
+
+    private static Control Dates()
+    {
+        var cal = new GkCalendar { SelectedDate = new DateOnly(2026, 10, 21) };
+        cal.ShowMonth(2026, 10);
+        return new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 24,
+            Children = { cal, new GkDatePicker { VerticalAlignment = VerticalAlignment.Top } },
+        };
+    }
+
+    private static Control Integrations()
+    {
+        var editor = new GkCodeEditor
+        {
+            Language = ".cs",
+            Height = 150,
+            Text = "// Syntax highlighting via TextMate\npublic static int Fib(int n) =>\n    n < 2 ? n : Fib(n - 1) + Fib(n - 2);\n",
+        };
+        var chart = new GkChart { Height = 180, Width = 420 };
+        chart.AddLine(new double[] { 0, 1, 2, 3, 4, 5 }, new double[] { 1, 3, 2, 5, 4, 6 }, "visits");
+        chart.AddLine(new double[] { 0, 1, 2, 3, 4, 5 }, new double[] { 2, 2, 3, 3, 5, 5 }, "signups");
+        return new StackPanel
+        {
+            Spacing = 12,
+            Children =
+            {
+                new Border { Child = editor, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), ClipToBounds = true, [!Border.BorderBrushProperty] = new DynamicResourceExtension("GkBorder") },
+                new GkMarkdown { Source = "## Markdown\n\nRendered with **Markdown.Avalonia**: lists, `code`, [links](https://example.com).\n\n- one\n- two", Height = 140 },
+                new Border { Height = 150, Child = new GkDiffView { OldText = "alpha\nbeta\ngamma", NewText = "alpha\nBETA\ngamma\ndelta" }, BorderThickness = new Thickness(1), [!Border.BorderBrushProperty] = new DynamicResourceExtension("GkBorder") },
+                chart,
+            },
+        };
+    }
 
     private Control Misc()
     {

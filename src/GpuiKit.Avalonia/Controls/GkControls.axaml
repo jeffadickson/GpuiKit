@@ -229,6 +229,11 @@
     <Setter Property="Background" Value="Transparent" />
   </Style>
 
+  <!-- Diff view -->
+  <Style Selector="Grid.gk-diff-row:added"><Setter Property="Background" Value="{DynamicResource GkSuccessBackground}" /><Setter Property="Opacity" Value="0.9" /></Style>
+  <Style Selector="Grid.gk-diff-row TextBlock"><Setter Property="FontFamily" Value="{DynamicResource GkFontMono}" /><Setter Property="FontSize" Value="{DynamicResource GkFontSizeXs}" /><Setter Property="Foreground" Value="{DynamicResource GkForeground}" /></Style>
+  <Style Selector="Grid.gk-diff-row TextBlock.gk-diff-no"><Setter Property="Foreground" Value="{DynamicResource GkMutedForeground}" /><Setter Property="HorizontalAlignment" Value="Right" /><Setter Property="Margin" Value="0,0,6,0" /></Style>
+
   <!-- Popover surface -->
   <Style Selector="Border.gk-popover">
     <Setter Property="Background" Value="{DynamicResource GkPopoverBackground}" />
