@@ -234,6 +234,36 @@
   <Style Selector="Grid.gk-diff-row TextBlock"><Setter Property="FontFamily" Value="{DynamicResource GkFontMono}" /><Setter Property="FontSize" Value="{DynamicResource GkFontSizeXs}" /><Setter Property="Foreground" Value="{DynamicResource GkForeground}" /></Style>
   <Style Selector="Grid.gk-diff-row TextBlock.gk-diff-no"><Setter Property="Foreground" Value="{DynamicResource GkMutedForeground}" /><Setter Property="HorizontalAlignment" Value="Right" /><Setter Property="Margin" Value="0,0,6,0" /></Style>
 
+  <!-- Number input / OTP -->
+  <Style Selector="Button.gk-step-btn">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1,0,0,0" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GkInputBorder}" />
+    <Setter Property="Width" Value="30" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource GkForeground}" />
+  </Style>
+  <Style Selector="Button.gk-step-btn /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource GkForeground}" /></Style>
+  <Style Selector="TextBox.gk-bare">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource GkForeground}" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" />
+  </Style>
+  <Style Selector="TextBox.gk-bare /template/ Border#PART_BorderElement"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /></Style>
+  <Style Selector="Border.gk-otp-cell">
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="44" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GkInputBorder}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource GkRadiusMd}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource GkForeground}" />
+    <Setter Property="TextElement.FontSize" Value="{DynamicResource GkFontSizeLg}" />
+  </Style>
+
+  <Style Selector="c|GkOtpInput:focus Border.gk-otp-cell.active"><Setter Property="BorderBrush" Value="{DynamicResource GkRing}" /></Style>
+
   <!-- Popover surface -->
   <Style Selector="Border.gk-popover">
     <Setter Property="Background" Value="{DynamicResource GkPopoverBackground}" />

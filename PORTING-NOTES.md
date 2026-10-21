@@ -81,3 +81,34 @@ Source: gpui-kit 0.8.0 (`crates/base/src`). Read-only reference lives in `../gpu
 - `GkAvatar` uses `DisplayName` (not `Name`, which collides with `StyledElement.Name`).
 - `GkAlert` passes the accent colour to its template via `Tag`; a dedicated styled property would be cleaner.
 - Gauge, Tile, Clock ideas come from ReaLTaiizor (WinForms, MIT). No code was reused, only the concept.
+
+## Pure logic ported with Rust tests (Batch 3)
+- `PaginationState`, `TimeSegmentEditor` (SegmentEditor), `ToastManager` + `ToastStackGeometry`, `SliderModel`/`SliderValue`,
+  `InputRules.StepValue` (number_input) and `InputRules.OtpEditValue` (otp_input), `ColorPickerRules` (hex parse/format),
+  `CalendarRules` (days_in_month, picker grid). Each Rust `#[test]` has a same-named xUnit test; `#[gpui::test]` tests that need a
+  GPUI window were either ported against the model without the window or replaced by Avalonia control tests.
+- `Instant` -> explicit `long` millisecond ticks (toast, undo history). `chrono::NaiveTime` -> `TimeOnly` (sub-second part not modelled).
+- `SliderValue` stays unclamped when stored (as Rust); only the thumb position is clamped.
+- `step_value` parity risk: Rust's `f64::to_string()` and `{:.digits$}` were mirrored with "R" and "F{n}" formatting. .NET `F` uses
+  round-half-away-from-zero on the decimal representation while Rust rounds the exact binary value, so a few edge inputs could
+  differ in the last digit. Not verified against Rust.
+- `hex_string` truncates floats like Rust; `parse_hex` returns float RGBA, not HSLA, so the hue-equality assertion in the Rust test
+  is checked via the byte-RGBA -> HSL conversion in `ColorOps`.
+- Toasts: lifecycle is faithful; the collapsed/stacked spring layout of `ToastStack` is NOT ported (plain expanded column).
+- Controls NOT ported from Rust components: accordion (mapped to Expander), combobox search, tree, command palette, sidebar, title bar,
+  status bar, menu/native_menu, hover_card, tooltip, carousel, inspector, speech, message list, questionnaire, nav_stack, scrollbar,
+  resizable, toolbar, toggle/toggle_group, color_picker UI, setting, searchable_list, description_list, form, marker, shimmer.
+  See COMPONENT-PLAN.md for the intended approach to each.
+
+## Integrations (Batch 4)
+- `GkCodeEditor` (AvaloniaEdit + TextMate), `GkMarkdown` (Markdown.Avalonia, headings via Markdig), `GkDiffView` (DiffPlex unified view),
+  `GkChart` (ScottPlot, series colours from `chart.1..5`), `GkDockLayout` (Dock.Avalonia model builder).
+- Unified diff only (no side-by-side, no intra-line highlights). Dock layout persistence and floating windows are not wrapped.
+- The diff row tint and Dock's own theme are not yet aligned with the Gk theme (Dock uses its stock Fluent look).
+- Not interacted with in a live window; verified by headless construction tests and screenshots only.
+
+## Extensions
+- `GpuiKit.Extensions`: Roslyn scripting for `.csx` and a collectible `AssemblyLoadContext` for compiled plugins. Capabilities (fs,
+  clipboard, process, http) are interfaces handed out via an allow-list. **Convention, not security**: a test documents that a script
+  with no capabilities can still write files. Real isolation would need a separate process.
+- Plugin unload is verified by a weak-reference test; any strong reference from host code into plugin types would keep it alive.

@@ -44,3 +44,12 @@ Table upgrades (TreeDataGrid), Color picker.
 Gauge, Tile / KPI stat card, analog Clock, battery/signal indicators, chat-bubble tails. Skipped: its form chrome
 (`ControlBox`, `Handle`, custom `Window`), `FileSystemWatcher` wrapper, joystick, `SpaceQuest` and other non-UI pieces,
 and every alternate-theme duplicate (Material/Metro/Poison/Crown/Forever/Hope variants).
+
+## Status (end of this pass)
+- Batch 1 done: Badge, Alert, Card, Avatar, Skeleton, Spinner, Gauge, Separator theme.
+- Batch 2 done: Switch, CheckBox, Radio, Slider, ProgressBar, TextBox, Tabs, Expander (accordion).
+- Batch 3 done: Pagination, TimeField, Toaster, Rating, Breadcrumb, Stepper, Tag, Kbd, Empty, Sheet, Calendar, DatePicker, NumberInput,
+  OtpInput, Select. Popover/Dialog/Table from the earlier spike.
+- Batch 4 done (first cut): code editor, markdown, diff, chart, dock.
+- Extensions host done (not a UI component).
+- Remaining (not started): see the "NOT ported" list in PORTING-NOTES.md.

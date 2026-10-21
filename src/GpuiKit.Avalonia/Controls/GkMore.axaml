@@ -112,4 +112,78 @@
       </ControlTemplate>
     </Setter>
   </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:GkNumberInput}" TargetType="c:GkNumberInput">
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border BorderBrush="{DynamicResource GkInputBorder}" BorderThickness="1" CornerRadius="{DynamicResource GkRadiusMd}" Width="160" MinHeight="34">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+              <Button Name="PART_Down" Content="-" Classes="gk-step-btn" />
+              <Button Name="PART_Up" Content="+" Classes="gk-step-btn" />
+            </StackPanel>
+            <TextBox Name="PART_Input" Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                     Classes="gk-bare" VerticalContentAlignment="Center" />
+          </DockPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:GkOtpInput}" TargetType="c:GkOtpInput">
+    <Setter Property="Template">
+      <ControlTemplate><StackPanel Name="PART_Cells" Orientation="Horizontal" Spacing="6" /></ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:GkSelect}" TargetType="c:GkSelect">
+    <Setter Property="Foreground" Value="{DynamicResource GkForeground}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GkInputBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource GkRadiusMd}" />
+    <Setter Property="Padding" Value="10,7" />
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="MinWidth" Value="160" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <Border Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}">
+            <Grid ColumnDefinitions="*,Auto" Margin="{TemplateBinding Padding}">
+              <ContentControl Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding ItemTemplate}"
+                              Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" />
+              <Path Grid.Column="1" Data="M2,4 L6,8 L10,4" Stroke="{DynamicResource GkMutedForeground}" StrokeThickness="1.5"
+                    VerticalAlignment="Center" Margin="8,0,0,0" />
+            </Grid>
+          </Border>
+          <Popup Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen, Mode=TwoWay}" PlacementTarget="Frame"
+                 Placement="BottomEdgeAlignedLeft" MaxHeight="{TemplateBinding MaxDropDownHeight}" IsLightDismissEnabled="True">
+            <Border Background="{DynamicResource GkPopoverBackground}" BorderBrush="{DynamicResource GkBorder}" BorderThickness="1"
+                    CornerRadius="{DynamicResource GkRadiusMd}" Padding="4" MinWidth="{Binding Bounds.Width, ElementName=Frame}"
+                    BoxShadow="{DynamicResource GkShadowMd}" Margin="0,4,0,0">
+              <ScrollViewer><ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" /></ScrollViewer>
+            </Border>
+          </Popup>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:focus-visible /template/ Border#Frame"><Setter Property="BorderBrush" Value="{DynamicResource GkRing}" /></Style>
+    <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.5" /></Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:GkSelectItem}" TargetType="c:GkSelectItem">
+    <Setter Property="Foreground" Value="{DynamicResource GkPopoverForeground}" />
+    <Setter Property="Padding" Value="8,6" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                          Padding="{TemplateBinding Padding}" Foreground="{TemplateBinding Foreground}" Background="{TemplateBinding Background}"
+                          CornerRadius="{DynamicResource GkRadiusSm}" />
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GkAccentBackground}" /></Style>
+    <Style Selector="^:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GkAccentBackground}" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
+  </ControlTheme>
 </ResourceDictionary>
