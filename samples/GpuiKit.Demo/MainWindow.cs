@@ -14,6 +14,9 @@ namespace GpuiKit.Demo;
 /// <summary>Code-built gallery of the Phase 2 spike controls. Built in code so the demo has no XAML-only failure modes.</summary>
 public class MainWindow : Window
 {
+    /// <summary>The full-height gallery content (inside the ScrollViewer); screenshots render this so they are not limited by screen height.</summary>
+    public StackPanel Gallery { get; }
+
     private readonly TextBlock _status = new() { Text = "Ready" };
 
     public MainWindow()
@@ -32,6 +35,9 @@ public class MainWindow : Window
         root.Children.Add(_status);
 
         var body = new StackPanel { Spacing = 20, Margin = new Thickness(0, 16, 0, 0) };
+        Gallery = body;
+        body.Background = null;
+        body[!Panel.BackgroundProperty] = new DynamicResourceExtension("GkBackground"); // opaque, so text antialiases cleanly in captures
         body.Children.Add(Section("Buttons", ButtonsRow()));
         body.Children.Add(Section("Badges & alerts", Feedback()));
         body.Children.Add(Section("Card, avatar, gauge, loading", Display()));

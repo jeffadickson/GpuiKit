@@ -39,9 +39,10 @@ public class App : Application
                 {
                     await Task.Delay(800); // let layout, templates and animations settle
                     Dispatcher.UIThread.RunJobs();
-                    var size = new PixelSize((int)window.Bounds.Width, (int)window.Bounds.Height);
+                    var target = window.Gallery; // full content height, independent of the screen size
+                    var size = new PixelSize((int)Math.Ceiling(target.Bounds.Width), (int)Math.Ceiling(target.Bounds.Height));
                     using var bitmap = new RenderTargetBitmap(size);
-                    bitmap.Render(window);
+                    bitmap.Render(target);
                     using (var fs = File.Create(args[i + 1])) bitmap.Save(fs, new PngBitmapEncoderOptions());
                     desktop.Shutdown();
                 };
