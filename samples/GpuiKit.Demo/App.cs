@@ -1,6 +1,9 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml.Styling;
+using Avalonia.Media.Imaging;
+using Avalonia.Styling;
+using Avalonia.Threading;
 using Avalonia.Themes.Fluent;
 using GpuiKit.Avalonia.Theming;
 using GpuiKit.Core.Theming;
@@ -23,7 +26,25 @@ public class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow();
+            var window = new MainWindow();
+            desktop.MainWindow = window;
+            // `--screenshot out.png [dark]` renders the window with Avalonia's own renderer, then exits.
+            var args = desktop.Args ?? Array.Empty<string>();
+            var i = Array.IndexOf(args, "--screenshot");
+            if (i >= 0 && i + 1 < args.Length)
+            {
+                if (args.Contains("dark")) window.RequestedThemeVariant = ThemeVariant.Dark;
+                window.Opened += async (_, _) =>
+                {
+                    await Task.Delay(800); // let layout, templates and animations settle
+                    Dispatcher.UIThread.RunJobs();
+                    var size = new PixelSize((int)window.Bounds.Width, (int)window.Bounds.Height);
+                    using var bitmap = new RenderTargetBitmap(size);
+                    bitmap.Render(window);
+                    using (var fs = File.Create(args[i + 1])) bitmap.Save(fs, new PngBitmapEncoderOptions());
+                    desktop.Shutdown();
+                };
+            }
         }
         base.OnFrameworkInitializationCompleted();
     }

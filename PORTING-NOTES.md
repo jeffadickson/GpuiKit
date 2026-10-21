@@ -71,3 +71,13 @@ Source: gpui-kit 0.8.0 (`crates/base/src`). Read-only reference lives in `../gpu
 - Semantic tokens: only the scalars (radius/spacing/typography/shadow) are ported; shadow colour is a fixed 16% black.
 - `GkPopover` positions via the ported `Positioner`. Differences from the Rust element: no `occlude` hitbox, no
   animation, repositions on popup size change and on property change only (not when the trigger moves or the window resizes).
+
+## Batch 1 controls (Badge, Alert, Card, Avatar, Skeleton, Spinner, Gauge)
+- Verified by headless tests (26 pass) plus real rendered screenshots from the demo (`--screenshot out.png [dark]`).
+  Headless tests cannot check pixels; the Gauge arcs, spinner and skeleton were only checked by eye in the screenshots.
+- Dark theme contrast comes straight from the Rust default theme: `danger.foreground` is `red-600` on `red-400`, so
+  Danger badges/buttons are red-on-red in dark mode. Success/Warning badges are also low contrast. Not "fixed" because
+  it is the upstream palette; decide whether to deviate.
+- `GkAvatar` uses `DisplayName` (not `Name`, which collides with `StyledElement.Name`).
+- `GkAlert` passes the accent colour to its template via `Tag`; a dedicated styled property would be cleaner.
+- Gauge, Tile, Clock ideas come from ReaLTaiizor (WinForms, MIT). No code was reused, only the concept.

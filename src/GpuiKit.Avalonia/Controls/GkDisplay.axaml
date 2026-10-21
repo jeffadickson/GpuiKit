@@ -60,6 +60,8 @@
     <Setter Property="CornerRadius" Value="{DynamicResource GkRadiusLg}" />
     <Setter Property="Padding" Value="{DynamicResource GkPadMd}" />
     <Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" />
+    <!-- Tag carries the accent brush for the title (TemplateBinding to a plain property keeps the template simple). -->
+    <Setter Property="Tag" Value="{DynamicResource GkForeground}" />
     <Setter Property="Template">
       <ControlTemplate>
         <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
@@ -67,7 +69,7 @@
                 Padding="{TemplateBinding Padding}">
           <StackPanel Spacing="4">
             <TextBlock Name="PART_Title" Text="{TemplateBinding Title}" FontWeight="SemiBold"
-                       Foreground="{TemplateBinding Foreground}" IsVisible="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                       Foreground="{TemplateBinding Tag}" IsVisible="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
                               Foreground="{TemplateBinding Foreground}" />
           </StackPanel>
@@ -76,19 +78,19 @@
     </Setter>
     <Style Selector="^:success">
       <Setter Property="BorderBrush" Value="{DynamicResource GkSuccessBackground}" />
-      <Setter Property="Foreground" Value="{DynamicResource GkSuccessBackground}" />
+      <Setter Property="Tag" Value="{DynamicResource GkSuccessBackground}" />
     </Style>
     <Style Selector="^:warning">
       <Setter Property="BorderBrush" Value="{DynamicResource GkWarningBackground}" />
-      <Setter Property="Foreground" Value="{DynamicResource GkWarningBackground}" />
+      <Setter Property="Tag" Value="{DynamicResource GkWarningBackground}" />
     </Style>
     <Style Selector="^:danger">
       <Setter Property="BorderBrush" Value="{DynamicResource GkDangerBackground}" />
-      <Setter Property="Foreground" Value="{DynamicResource GkDangerBackground}" />
+      <Setter Property="Tag" Value="{DynamicResource GkDangerBackground}" />
     </Style>
     <Style Selector="^:info">
       <Setter Property="BorderBrush" Value="{DynamicResource GkInfoBackground}" />
-      <Setter Property="Foreground" Value="{DynamicResource GkInfoBackground}" />
+      <Setter Property="Tag" Value="{DynamicResource GkInfoBackground}" />
     </Style>
   </ControlTheme>
 

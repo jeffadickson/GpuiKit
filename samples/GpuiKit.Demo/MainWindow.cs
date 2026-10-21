@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
 using Avalonia.Styling;
 using GpuiKit.Avalonia.Controls;
@@ -20,7 +21,7 @@ public class MainWindow : Window
         Title = "GpuiKit demo";
         Width = 900;
         Height = 700;
-        Background = (IBrush)this.FindResource("GkBackground")!;
+        this[!BackgroundProperty] = new DynamicResourceExtension("GkBackground"); // ThemeDictionaries need a live variant
 
         var root = new DockPanel { Margin = new Thickness(16) };
         var top = Toolbar();
