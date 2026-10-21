@@ -1,0 +1,80 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:GpuiKit.Avalonia.Controls">
+
+  <ControlTheme x:Key="{x:Type c:GkRating}" TargetType="c:GkRating">
+    <Setter Property="Template">
+      <ControlTemplate><StackPanel Name="PART_Stars" Orientation="Horizontal" Spacing="2" /></ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:GkBreadcrumb}" TargetType="c:GkBreadcrumb">
+    <Setter Property="Template">
+      <ControlTemplate><StackPanel Name="PART_Crumbs" Orientation="Horizontal" Spacing="6" /></ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:GkStepper}" TargetType="c:GkStepper">
+    <Setter Property="Template">
+      <ControlTemplate><StackPanel Name="PART_Steps" Orientation="Horizontal" Spacing="10" /></ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:GkKbd}" TargetType="c:GkKbd">
+    <Setter Property="Background" Value="{DynamicResource GkMutedBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource GkMutedForeground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GkBorder}" />
+    <Setter Property="FontFamily" Value="{DynamicResource GkFontMono}" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeXs}" />
+    <Setter Property="Padding" Value="6,1" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1,1,1,2"
+                CornerRadius="{DynamicResource GkRadiusSm}" Padding="{TemplateBinding Padding}" MinWidth="20" HorizontalAlignment="Left">
+          <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:GkTag}" TargetType="c:GkTag">
+    <Setter Property="Background" Value="{DynamicResource GkSecondaryBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource GkSecondaryForeground}" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeXs}" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" CornerRadius="{DynamicResource GkRadiusSm}" Padding="8,3">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" />
+            <Button Name="PART_Remove" Content="✕" Classes="gk-tag-remove" IsVisible="{TemplateBinding IsRemovable}" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:GkEmpty}" TargetType="c:GkEmpty">
+    <Setter Property="Foreground" Value="{DynamicResource GkForeground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GkBorder}" />
+    <Setter Property="Padding" Value="{DynamicResource GkPadXl}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource GkRadiusLg}"
+                Padding="{TemplateBinding Padding}">
+          <StackPanel Spacing="6" HorizontalAlignment="Center">
+            <TextBlock Text="{TemplateBinding Title}" FontSize="{DynamicResource GkFontSizeLg}" FontWeight="SemiBold"
+                       Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" />
+            <TextBlock Text="{TemplateBinding Description}" Foreground="{DynamicResource GkMutedForeground}"
+                       FontSize="{DynamicResource GkFontSizeSm}" TextWrapping="Wrap" HorizontalAlignment="Center" TextAlignment="Center" />
+            <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:GkSheet}" TargetType="c:GkSheet">
+    <Setter Property="Template"><ControlTemplate><Panel /></ControlTemplate></Setter>
+  </ControlTheme>
+</ResourceDictionary>

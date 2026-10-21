@@ -7,6 +7,7 @@
         <ResourceInclude Source="avares://GpuiKit.Avalonia/Controls/GkButton.axaml" />
         <ResourceInclude Source="avares://GpuiKit.Avalonia/Controls/GkDisplay.axaml" />
         <ResourceInclude Source="avares://GpuiKit.Avalonia/Controls/GkInputs.axaml" />
+        <ResourceInclude Source="avares://GpuiKit.Avalonia/Controls/GkMore.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Styles.Resources>
@@ -95,6 +96,80 @@
     <Setter Property="Padding" Value="4" />
     <Setter Property="FontSize" Value="{DynamicResource GkFontSizeXs}" />
   </Style>
+
+  <!-- Rating / breadcrumb / stepper / tag / sheet -->
+  <Style Selector="Button.gk-star">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="2" />
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="Foreground" Value="{DynamicResource GkMutedForeground}" />
+  </Style>
+  <Style Selector="Button.gk-star.on"><Setter Property="Foreground" Value="{DynamicResource GkWarningBackground}" /></Style>
+  <Style Selector="Button.gk-star /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
+
+  <Style Selector="Button.gk-crumb">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" />
+    <Setter Property="Foreground" Value="{DynamicResource GkMutedForeground}" />
+  </Style>
+  <Style Selector="Button.gk-crumb:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource GkForeground}" />
+  </Style>
+  <Style Selector="TextBlock.gk-crumb-sep"><Setter Property="Foreground" Value="{DynamicResource GkMutedForeground}" /></Style>
+  <Style Selector="TextBlock.gk-crumb-current">
+    <Setter Property="Foreground" Value="{DynamicResource GkForeground}" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" />
+    <Setter Property="FontWeight" Value="Medium" />
+  </Style>
+
+  <Style Selector="Border.gk-step-dot">
+    <Setter Property="Width" Value="26" />
+    <Setter Property="Height" Value="26" />
+    <Setter Property="CornerRadius" Value="13" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GkBorder}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource GkMutedForeground}" />
+    <Setter Property="TextElement.FontSize" Value="{DynamicResource GkFontSizeXs}" />
+  </Style>
+  <Style Selector="Border.gk-step-dot.active">
+    <Setter Property="BorderBrush" Value="{DynamicResource GkPrimaryBackground}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource GkForeground}" />
+  </Style>
+  <Style Selector="Border.gk-step-dot.done">
+    <Setter Property="Background" Value="{DynamicResource GkPrimaryBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GkPrimaryBackground}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource GkPrimaryForeground}" />
+  </Style>
+  <Style Selector="TextBlock.gk-step-title"><Setter Property="Foreground" Value="{DynamicResource GkForeground}" /><Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" /><Setter Property="FontWeight" Value="Medium" /></Style>
+  <Style Selector="TextBlock.gk-step-desc"><Setter Property="Foreground" Value="{DynamicResource GkMutedForeground}" /><Setter Property="FontSize" Value="{DynamicResource GkFontSizeXs}" /></Style>
+  <Style Selector="Border.gk-step-bar"><Setter Property="Background" Value="{DynamicResource GkBorder}" /></Style>
+  <Style Selector="Border.gk-step-bar.done"><Setter Property="Background" Value="{DynamicResource GkPrimaryBackground}" /></Style>
+
+  <Style Selector="Button.gk-tag-remove">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="FontSize" Value="9" />
+    <Setter Property="Foreground" Value="{DynamicResource GkMutedForeground}" />
+  </Style>
+  <Style Selector="Button.gk-tag-remove /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
+
+  <Style Selector="Border.gk-sheet">
+    <Setter Property="Background" Value="{DynamicResource GkPopoverBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GkBorder}" />
+    <Setter Property="Padding" Value="{DynamicResource GkPadLg}" />
+    <Setter Property="BoxShadow" Value="{DynamicResource GkShadowLg}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource GkPopoverForeground}" />
+  </Style>
+  <Style Selector="Border.gk-sheet:left"><Setter Property="BorderThickness" Value="0,0,1,0" /></Style>
+  <Style Selector="Border.gk-sheet:right"><Setter Property="BorderThickness" Value="1,0,0,0" /></Style>
+  <Style Selector="Border.gk-sheet:top"><Setter Property="BorderThickness" Value="0,0,0,1" /></Style>
+  <Style Selector="Border.gk-sheet:bottom"><Setter Property="BorderThickness" Value="0,1,0,0" /></Style>
+  <Style Selector="Border.gk-sheet TextBlock"><Setter Property="Foreground" Value="{DynamicResource GkPopoverForeground}" /></Style>
 
   <!-- Popover surface -->
   <Style Selector="Border.gk-popover">

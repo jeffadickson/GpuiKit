@@ -38,6 +38,7 @@ public class MainWindow : Window
         body.Children.Add(Section("Form controls", Inputs()));
         body.Children.Add(Section("Tabs & accordion", TabsAndAccordion()));
         body.Children.Add(Section("Pagination, time field, toasts", Composites()));
+        body.Children.Add(Section("Navigation & misc", Misc()));
         body.Children.Add(Section("Popover / Dialog", OverlayRow()));
         body.Children.Add(Section("Table (10,000 rows, virtualized)", Table()));
         root.Children.Add(new ScrollViewer { Content = body });
@@ -202,6 +203,30 @@ public class MainWindow : Window
     }
 
     private GkToaster? _toaster;
+
+    private Control Misc()
+    {
+        var sheet = new GkSheet { Title = "Settings", Content = new TextBlock { Text = "Sheet content. Esc or click outside to close." } };
+        var openSheet = new GkButton { Content = "Open sheet", Theme = (ControlTheme)Application.Current!.FindResource("GkButtonSecondary")! };
+        openSheet.Click += (_, _) => sheet.IsOpen = true;
+        return new StackPanel
+        {
+            Spacing = 12,
+            Children =
+            {
+                new GkBreadcrumb { Items = new[] { new GkCrumb("Home"), new GkCrumb("Docs"), new GkCrumb("Components") } },
+                new GkStepper { Steps = new[] { new GkStep("Account"), new GkStep("Plan", "Pick one"), new GkStep("Payment") }, Current = 1 },
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Children =
+                {
+                    new GkRating { Value = 3 },
+                    new GkTag { Content = "rust", IsRemovable = true }, new GkTag { Content = "csharp" },
+                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 4, Children = { new GkKbd { Content = "Ctrl" }, new GkKbd { Content = "K" } } },
+                    openSheet, sheet,
+                } },
+                new GkEmpty { Title = "No results", Description = "Try adjusting your search.", Width = 360, HorizontalAlignment = HorizontalAlignment.Left },
+            },
+        };
+    }
 
     private Control Composites()
     {
