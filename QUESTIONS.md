@@ -37,3 +37,10 @@ Newest first within each section. "Decided" items are what I did in the meantime
 ## Scope
 17. "All components" in gpui-kit includes `webview`, `shell`, `fps`, `assets`, `kit` crates. Not planned; confirm they stay out.
 18. gpui-kit's plot module is a custom charting engine; the port uses ScottPlot, so chart look and API will differ.
+
+## Added during Batch 4 (please confirm)
+19. **`AvaloniaEdit.TextMate` 12.0.0** (MIT) was added. It is the official bridge between AvaloniaEdit and TextMateSharp, so the
+    named pair cannot work together without it. Also pulled in transitively: `Onigwrap`, `ColorDocument.Avalonia`, `ColorTextBlock.Avalonia`,
+    `Markdown.Avalonia.*` helpers (SyntaxHigh/Svg/Html/Tight), `Avalonia.Skia`. Licences of these transitive packages were not individually checked.
+20. **Version skew**: AvaloniaEdit/ScottPlot 12.0.0 declare Avalonia 12.0.0 while the app uses 12.1.4. NuGet resolves up; no runtime
+    problems seen in tests, but it has not been exercised beyond construction.
