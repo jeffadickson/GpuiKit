@@ -212,6 +212,16 @@ public class MainWindow : Window
     }
 
     private GkToaster? _toaster;
+    private GkDialog? _dialog;
+
+    /// <summary>Opens a dialog, toasts and a popover for screenshot capture.</summary>
+    public void OpenOverlaysForCapture()
+    {
+        _toaster ??= new GkToaster(this);
+        _toaster.Show(new GkToast("Saved", "Your changes were stored.", GkVariant.Success));
+        _toaster.Show(new GkToast("Disk almost full", "92% used.", GkVariant.Warning));
+        _dialog!.IsOpen = true;
+    }
 
     private static Control Dates()
     {
@@ -333,6 +343,7 @@ public class MainWindow : Window
                 },
             },
         };
+        _dialog = dialog;
         confirm.Click += (_, _) => { dialog.IsOpen = false; _status.Text = "Confirmed"; };
         cancel.Click += (_, _) => { dialog.IsOpen = false; _status.Text = "Cancelled"; };
         var open = new GkButton { Content = "Open dialog", Theme = (ControlTheme)Application.Current!.FindResource("GkButtonDanger")! };

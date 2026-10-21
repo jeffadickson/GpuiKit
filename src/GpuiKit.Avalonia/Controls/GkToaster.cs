@@ -29,16 +29,20 @@ public sealed class GkToaster
         Margin = new Thickness(16),
         Width = 340,
     };
-    private readonly Panel _host = new() { IsHitTestVisible = true };
+    private readonly Panel _host = new() { IsHitTestVisible = false };
     private OverlayLayer? _layer;
+    private readonly TopLevel _topLevel;
+    private IDisposable? _fill;
     private bool _hovered;
     private int _autoId;
 
     public GkToaster(TopLevel topLevel, int limit = 4)
     {
         Limit = limit;
+        _topLevel = topLevel;
         _layer = OverlayLayer.GetOverlayLayer(topLevel);
         _host.Children.Add(_stack);
+        _stack.IsHitTestVisible = true;
         _stack.PointerEntered += (_, _) => _hovered = true;
         _stack.PointerExited += (_, _) => _hovered = false;
         _timer = new DispatcherTimer(TimeSpan.FromMilliseconds(100), DispatcherPriority.Normal, (_, _) => Tick());
@@ -60,6 +64,7 @@ public sealed class GkToaster
         if (_layer is not null && !_layer.Children.Contains(_host))
         {
             _layer.Children.Add(_host);
+            _fill = GkOverlay.FillTopLevel(_host, _topLevel);
         }
         _manager.Push(id, toast, new ToastOptions(toast.Timeout ?? TimeSpan.FromSeconds(5)), Now);
         Render();
@@ -91,6 +96,8 @@ public sealed class GkToaster
         if (_manager.IsEmpty)
         {
             _timer.Stop();
+            _fill?.Dispose();
+            _fill = null;
             _layer?.Children.Remove(_host);
         }
     }

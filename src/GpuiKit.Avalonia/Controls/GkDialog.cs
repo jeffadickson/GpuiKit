@@ -35,6 +35,7 @@ public class GkDialog : ContentControl
     private TopLevel? _topLevel;
     private IInputElement? _previousFocus;
     private Control? _content;
+    private IDisposable? _fill;
 
     public bool IsOpen { get => GetValue(IsOpenProperty); set => SetValue(IsOpenProperty, value); }
 
@@ -111,6 +112,7 @@ public class GkDialog : ContentControl
         _host.Children.Add(_panel);
         _host.AddHandler(InputElement.KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         _layer.Children.Add(_host);
+        if (_topLevel is not null) _fill = GkOverlay.FillTopLevel(_host, _topLevel);
 
         Dispatcher.UIThread.Post(() => _panel?.Focus(), DispatcherPriority.Loaded);
     }
@@ -124,6 +126,8 @@ public class GkDialog : ContentControl
             Content = _content; // hand content back so the dialog can reopen
             _content = null;
         }
+        _fill?.Dispose();
+        _fill = null;
         _layer?.Children.Remove(_host);
         (_previousFocus as InputElement)?.Focus();
         _host = null;

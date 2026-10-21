@@ -16,5 +16,32 @@ internal static class GkOverlay
             ? new Rect(p.X, p.Y, v.Bounds.Width, v.Bounds.Height)
             : null;
 
+    /// <summary>
+    /// Makes <paramref name="host"/> cover the whole TopLevel and keep covering it on resize. <see cref="OverlayLayer"/> is a Canvas,
+    /// so its children are NOT stretched; without this a full-window scrim or an edge-anchored panel collapses to its content size at (0,0).
+    /// Returns a handle that stops tracking when disposed.
+    /// </summary>
+    public static IDisposable FillTopLevel(Control host, TopLevel topLevel)
+    {
+        void Apply()
+        {
+            host.Width = topLevel.ClientSize.Width;
+            host.Height = topLevel.ClientSize.Height;
+            Canvas.SetLeft(host, 0);
+            Canvas.SetTop(host, 0);
+        }
+        Apply();
+        return topLevel.GetObservable(TopLevel.ClientSizeProperty).Subscribe(new ActionObserver(Apply));
+    }
+
+    private sealed class ActionObserver(Action action) : IObserver<Size>
+    {
+        public void OnCompleted() { }
+
+        public void OnError(Exception error) { }
+
+        public void OnNext(Size value) => action();
+    }
+
     public static GpuiKit.Core.Rect ToCore(Rect r) => new((float)r.X, (float)r.Y, (float)r.Width, (float)r.Height);
 }

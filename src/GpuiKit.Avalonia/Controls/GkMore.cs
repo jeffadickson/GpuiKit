@@ -257,6 +257,7 @@ public class GkSheet : ContentControl
     private OverlayLayer? _layer;
     private Control? _content;
     private IInputElement? _previousFocus;
+    private IDisposable? _fill;
 
     public bool IsOpen { get => GetValue(IsOpenProperty); set => SetValue(IsOpenProperty, value); }
 
@@ -330,6 +331,7 @@ public class GkSheet : ContentControl
             if (e.Key == Key.Escape) { SetCurrentValue(IsOpenProperty, false); e.Handled = true; }
         }, RoutingStrategies.Tunnel);
         _layer.Children.Add(_host);
+        if (TopLevel.GetTopLevel(this) is { } top) _fill = GkOverlay.FillTopLevel(_host, top);
         Dispatcher.UIThread.Post(() => _panel?.Focus(), DispatcherPriority.Loaded);
     }
 
@@ -342,6 +344,8 @@ public class GkSheet : ContentControl
             Content = _content;
             _content = null;
         }
+        _fill?.Dispose();
+        _fill = null;
         _layer?.Children.Remove(_host);
         (_previousFocus as InputElement)?.Focus();
         _host = null;

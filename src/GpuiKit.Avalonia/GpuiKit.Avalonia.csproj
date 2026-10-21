@@ -10,4 +10,8 @@
     <ProjectReference Include="..\GpuiKit.Core\GpuiKit.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="GpuiKit.Avalonia.Tests" />
+  </ItemGroup>
+
 </Project>

@@ -1,3 +1,5 @@
+using Size = Avalonia.Size;
+using Point = Avalonia.Point;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
@@ -172,5 +174,92 @@ public class ControlTests
         public bool CanExecute(object? parameter) => true;
 
         public void Execute(object? parameter) => a();
+    }
+}
+
+public class OverlayLayoutTests
+{
+    private static Window Show(Control content, double w = 600, double h = 400)
+    {
+        var win = new Window { Width = w, Height = h, Content = content };
+        win.Show();
+        win.UpdateLayout();
+        return win;
+    }
+
+    [AvaloniaFact]
+    public void DialogScrimCoversTheWholeWindowAndPanelIsCentred()
+    {
+        var dialog = new GkDialog { Title = "T", Content = new TextBlock { Text = "x" }, DialogWidth = 200 };
+        var win = Show(new StackPanel { Children = { dialog } });
+        dialog.IsOpen = true;
+        win.UpdateLayout();
+
+        var scrim = win.GetVisualDescendants().OfType<Border>().Single(b => b.Classes.Contains("gk-scrim"));
+        Assert.Equal(600, scrim.Bounds.Width, 1);
+        Assert.Equal(400, scrim.Bounds.Height, 1);
+        var panel = win.GetVisualDescendants().OfType<Border>().Single(b => b.Classes.Contains("gk-dialog"));
+        var centre = panel.TranslatePoint(new Point(panel.Bounds.Width / 2, panel.Bounds.Height / 2), win)!.Value;
+        Assert.Equal(300, centre.X, 1);
+        Assert.Equal(200, centre.Y, 1);
+    }
+
+    [AvaloniaFact]
+    public void FillTopLevelSizesTheHostToTheClientAreaAndCanBeDisposed()
+    {
+        // NOTE: resize-tracking is NOT tested. ClientSize is read-only here and the headless window does not re-flow after Show(),
+        // so a resize cannot be simulated; it is verified by reading the code only (see PORTING-NOTES.md).
+        var win = Show(new Border());
+        var host = new Border();
+        var fill = GkOverlay.FillTopLevel(host, win);
+        Assert.Equal(600, host.Width);
+        Assert.Equal(400, host.Height);
+        fill.Dispose();   // must not throw, and is idempotent
+        fill.Dispose();
+    }
+
+    [AvaloniaFact]
+    public void SheetFillsItsEdgeOfTheWindow()
+    {
+        var sheet = new GkSheet { Side = GkSheetSide.Right, Size = 250, Content = new TextBlock { Text = "x" } };
+        var win = Show(new StackPanel { Children = { sheet } });
+        sheet.IsOpen = true;
+        win.UpdateLayout();
+        var panel = win.GetVisualDescendants().OfType<Border>().Single(b => b.Classes.Contains("gk-sheet"));
+        var topLeft = panel.TranslatePoint(default, win)!.Value;
+        Assert.Equal(350, topLeft.X, 1);              // 600 - 250
+        Assert.Equal(0, topLeft.Y, 1);
+        Assert.Equal(400, panel.Bounds.Height, 1);    // full height
+    }
+
+    [AvaloniaFact]
+    public void DialogButtonLabelsKeepTheirOwnForeground()
+    {
+        // Regression: a "Border.gk-dialog TextBlock" style used to recolour button labels to the popover foreground.
+        var button = new GkButton { Content = "OK" };
+        var dialog = new GkDialog { Content = button };
+        var win = Show(new StackPanel { Children = { dialog } });
+        dialog.IsOpen = true;
+        win.UpdateLayout();
+        var label = button.GetVisualDescendants().OfType<TextBlock>().Single();
+        var fg = Assert.IsAssignableFrom<ISolidColorBrush>(label.Foreground);
+        var primaryFg = Assert.IsAssignableFrom<ISolidColorBrush>(button.Foreground);
+        Assert.Equal(primaryFg.Color, fg.Color);
+    }
+
+    [AvaloniaFact]
+    public void ToastHostDoesNotBlockClicksOnTheAppBelow()
+    {
+        var win = Show(new Border());
+        var toaster = new GkToaster(win);
+        toaster.Show(new GkToast("Hi"));
+        win.UpdateLayout();
+        var toast = win.GetVisualDescendants().OfType<Border>().Single(b => b.Classes.Contains("gk-toast"));
+        // the toast sits bottom-right inside the window
+        var p = toast.TranslatePoint(default, win)!.Value;
+        Assert.True(p.X > 600 - 400 && p.Y > 400 - 150, $"toast at {p}");
+        // a point in the middle of the window hits the app content, not the toast host
+        var hit = win.InputHitTest(new Point(100, 100));
+        Assert.DoesNotContain((hit as Visual)?.GetSelfAndVisualAncestors().OfType<Border>() ?? Enumerable.Empty<Border>(), b => b.Classes.Contains("gk-toast"));
     }
 }

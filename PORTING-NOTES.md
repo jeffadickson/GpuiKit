@@ -112,3 +112,11 @@ Source: gpui-kit 0.8.0 (`crates/base/src`). Read-only reference lives in `../gpu
   clipboard, process, http) are interfaces handed out via an allow-list. **Convention, not security**: a test documents that a script
   with no capabilities can still write files. Real isolation would need a separate process.
 - Plugin unload is verified by a weak-reference test; any strong reference from host code into plugin types would keep it alive.
+
+## Overlays (Dialog, Sheet, Toaster)
+- `OverlayLayer` is a Canvas: children are not stretched. `GkOverlay.FillTopLevel` sizes the host to the TopLevel client area and
+  re-sizes on `ClientSize` changes. **Resize tracking is unverified**: the headless platform cannot simulate a resize, so only the
+  initial size, centring (dialog) and edge anchoring (sheet) are tested. Please resize the demo window by hand to confirm.
+- Found by screenshot, not by tests: an earlier version rendered the dialog at the top-left corner with no scrim. The layout tests
+  added afterwards now pin centring, full-window scrim, edge anchoring, and that a `TextBlock` style does not recolour button labels.
+- The toast host is non-hit-testable (only the toast column is), so it does not block the app underneath.

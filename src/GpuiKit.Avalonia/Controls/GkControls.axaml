@@ -169,7 +169,6 @@
   <Style Selector="Border.gk-sheet:right"><Setter Property="BorderThickness" Value="1,0,0,0" /></Style>
   <Style Selector="Border.gk-sheet:top"><Setter Property="BorderThickness" Value="0,0,0,1" /></Style>
   <Style Selector="Border.gk-sheet:bottom"><Setter Property="BorderThickness" Value="0,1,0,0" /></Style>
-  <Style Selector="Border.gk-sheet TextBlock"><Setter Property="Foreground" Value="{DynamicResource GkPopoverForeground}" /></Style>
 
   <!-- Calendar -->
   <Style Selector="Button.gk-cal-nav, Button.gk-cal-title">
@@ -287,8 +286,9 @@
     <Setter Property="Padding" Value="{DynamicResource GkPadLg}" />
     <Setter Property="BoxShadow" Value="{DynamicResource GkShadowLg}" />
   </Style>
-  <Style Selector="Border.gk-dialog TextBlock">
-    <Setter Property="Foreground" Value="{DynamicResource GkPopoverForeground}" />
+  <!-- Inherited text colour only: a TextBlock selector here would also recolour button labels inside the dialog. -->
+  <Style Selector="Border.gk-dialog">
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource GkPopoverForeground}" />
   </Style>
   <Style Selector="TextBlock.gk-dialog-title">
     <Setter Property="FontSize" Value="{DynamicResource GkFontSizeLg}" />
