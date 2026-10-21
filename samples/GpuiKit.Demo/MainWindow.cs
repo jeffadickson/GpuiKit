@@ -1,0 +1,206 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Styling;
+using GpuiKit.Avalonia.Controls;
+using GpuiKit.Avalonia.Theming;
+using GpuiKit.Core;
+using GpuiKit.Core.Theming;
+
+namespace GpuiKit.Demo;
+
+/// <summary>Code-built gallery of the Phase 2 spike controls. Built in code so the demo has no XAML-only failure modes.</summary>
+public class MainWindow : Window
+{
+    private readonly TextBlock _status = new() { Text = "Ready" };
+
+    public MainWindow()
+    {
+        Title = "GpuiKit demo";
+        Width = 900;
+        Height = 700;
+        Background = (IBrush)this.FindResource("GkBackground")!;
+
+        var root = new DockPanel { Margin = new Thickness(16) };
+        var top = Toolbar();
+        DockPanel.SetDock(top, Dock.Top);
+        DockPanel.SetDock(_status, Dock.Bottom);
+        _status.Margin = new Thickness(0, 8, 0, 0);
+        root.Children.Add(top);
+        root.Children.Add(_status);
+
+        var body = new StackPanel { Spacing = 20, Margin = new Thickness(0, 16, 0, 0) };
+        body.Children.Add(Section("Buttons", ButtonsRow()));
+        body.Children.Add(Section("Badges & alerts", Feedback()));
+        body.Children.Add(Section("Card, avatar, gauge, loading", Display()));
+        body.Children.Add(Section("Popover / Dialog", OverlayRow()));
+        body.Children.Add(Section("Table (10,000 rows, virtualized)", Table()));
+        root.Children.Add(new ScrollViewer { Content = body });
+        Content = root;
+    }
+
+    private Control Toolbar()
+    {
+        var themes = new ComboBox { ItemsSource = new[] { "Default", "Ayu" }, SelectedIndex = 0, Width = 140 };
+        themes.SelectionChanged += (_, _) =>
+        {
+            var set = themes.SelectedIndex == 1 ? LoadAyu() : ThemeSet.Default();
+            if (set is not null)
+            {
+                GkThemeManager.Apply(Application.Current!, set);
+                _status.Text = $"Theme: {set.Name}";
+            }
+        };
+
+        var dark = new ToggleSwitch { OnContent = "Dark", OffContent = "Light" };
+        dark.IsCheckedChanged += (_, _) => RequestedThemeVariant = dark.IsChecked == true ? ThemeVariant.Dark : ThemeVariant.Light;
+
+        return new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 16,
+            Children = { new TextBlock { Text = "GpuiKit", FontSize = 20, FontWeight = FontWeight.Bold, VerticalAlignment = VerticalAlignment.Center }, themes, dark },
+        };
+    }
+
+    // Looks for the Rust theme next to the exe (copied by the build) or in the reference tree.
+    private static ThemeSet? LoadAyu()
+    {
+        foreach (var path in new[]
+        {
+            Path.Combine(AppContext.BaseDirectory, "themes", "ayu.json"),
+            Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../../../gpui-kit-0.8.0/themes/ayu.json")),
+        })
+        {
+            if (File.Exists(path)) return ThemeSet.Load(path);
+        }
+        return null;
+    }
+
+    private static Control Section(string title, Control content) => new StackPanel
+    {
+        Spacing = 8,
+        Children = { new TextBlock { Text = title, FontWeight = FontWeight.SemiBold, FontSize = 16 }, content },
+    };
+
+    private Control ButtonsRow()
+    {
+        GkButton Make(string text, string theme)
+        {
+            var b = new GkButton { Content = text };
+            b.Theme = (ControlTheme)Application.Current!.FindResource(theme)!;
+            var count = 0;
+            b.Click += (_, _) => _status.Text = $"{text} clicked {++count}x";
+            return b;
+        }
+
+        var disabled = Make("Disabled", "GkButtonPrimary");
+        disabled.IsEnabled = false;
+        return new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            Children = { Make("Primary", "GkButtonPrimary"), Make("Secondary", "GkButtonSecondary"), Make("Danger", "GkButtonDanger"), Make("Ghost", "GkButtonGhost"), disabled },
+        };
+    }
+
+    private static Control Feedback()
+    {
+        var badges = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8 };
+        foreach (var v in Enum.GetValues<GkVariant>())
+        {
+            badges.Children.Add(new GkBadge { Content = v.ToString(), Variant = v });
+        }
+        return new StackPanel
+        {
+            Spacing = 10,
+            Children =
+            {
+                badges,
+                new GkAlert { Title = "Saved", Variant = GkVariant.Success, Content = "Your changes were stored." },
+                new GkAlert { Title = "Disk almost full", Variant = GkVariant.Warning, Content = "92% used." },
+                new GkAlert { Title = "Upload failed", Variant = GkVariant.Danger, Content = "Check your connection and retry." },
+                new GkAlert { Variant = GkVariant.Info, Content = "Alerts without a title just show the body." },
+            },
+        };
+    }
+
+    private static Control Display()
+    {
+        var gauges = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16 };
+        foreach (var v in new[] { 30.0, 70.0, 92.0 })
+        {
+            gauges.Children.Add(new GkGauge { Value = v, Width = 130 });
+        }
+        return new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 24,
+            Children =
+            {
+                new GkCard { Title = "Card", Width = 220, Content = new TextBlock { Text = "Bordered container with a title.", TextWrapping = TextWrapping.Wrap } },
+                new StackPanel { Spacing = 8, Children = { new GkAvatar { DisplayName = "Ada Lovelace" }, new GkAvatar { DisplayName = "Grace Hopper" } } },
+                gauges,
+                new StackPanel { Spacing = 8, Width = 140, Children = { new GkSpinner(), new GkSkeleton(), new GkSkeleton { Width = 90 } } },
+            },
+        };
+    }
+
+    private Control OverlayRow()
+    {
+        var trigger = new GkButton { Content = "Open popover" };
+        var popover = new GkPopover
+        {
+            Trigger = trigger,
+            Content = new StackPanel { Spacing = 4, Children = { new TextBlock { Text = "Popover content" }, new TextBlock { Text = "Esc or click outside to close", Opacity = 0.7 } } },
+        };
+        trigger.Click += (_, _) => popover.IsOpen = !popover.IsOpen;
+
+        var placement = new ComboBox { ItemsSource = Enum.GetValues<Placement>(), SelectedItem = Placement.Bottom, Width = 110 };
+        placement.SelectionChanged += (_, _) => popover.Placement = (Placement?)placement.SelectedItem;
+        var align = new ComboBox { ItemsSource = Enum.GetValues<Align>(), SelectedItem = Align.Center, Width = 110 };
+        align.SelectionChanged += (_, _) => popover.Align = (Align)align.SelectedItem!;
+
+        var confirm = new GkButton { Content = "Confirm" };
+        var cancel = new GkButton { Content = "Cancel", Theme = (ControlTheme)Application.Current!.FindResource("GkButtonSecondary")! };
+        var dialog = new GkDialog
+        {
+            Title = "Delete item?",
+            Content = new StackPanel
+            {
+                Spacing = 12,
+                Children =
+                {
+                    new TextBlock { Text = "This cannot be undone.", TextWrapping = TextWrapping.Wrap },
+                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, HorizontalAlignment = HorizontalAlignment.Right, Children = { cancel, confirm } },
+                },
+            },
+        };
+        confirm.Click += (_, _) => { dialog.IsOpen = false; _status.Text = "Confirmed"; };
+        cancel.Click += (_, _) => { dialog.IsOpen = false; _status.Text = "Cancelled"; };
+        var open = new GkButton { Content = "Open dialog", Theme = (ControlTheme)Application.Current!.FindResource("GkButtonDanger")! };
+        open.Click += (_, _) => dialog.IsOpen = true;
+
+        return new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            Children = { trigger, placement, align, popover, open, dialog },
+        };
+    }
+
+    private sealed record Person(int Id, string Name, string Role, double Score);
+
+    private static Control Table()
+    {
+        var roles = new[] { "Engineer", "Designer", "Manager", "Analyst" };
+        var rows = Enumerable.Range(1, 10_000).Select(i => new Person(i, $"Person {i}", roles[i % roles.Length], Math.Round(i % 97 * 1.03, 1))).ToList();
+        var table = new GkTable { ItemsSource = rows, Height = 260, IsReadOnly = true };
+        table.Columns.Add(new DataGridTextColumn { Header = "Id", Binding = new global::Avalonia.Data.Binding(nameof(Person.Id)), Width = new DataGridLength(70) });
+        table.Columns.Add(new DataGridTextColumn { Header = "Name", Binding = new global::Avalonia.Data.Binding(nameof(Person.Name)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
+        table.Columns.Add(new DataGridTextColumn { Header = "Role", Binding = new global::Avalonia.Data.Binding(nameof(Person.Role)), Width = new DataGridLength(140) });
+        table.Columns.Add(new DataGridTextColumn { Header = "Score", Binding = new global::Avalonia.Data.Binding(nameof(Person.Score)), Width = new DataGridLength(90) });
+        return table;
+    }
+}

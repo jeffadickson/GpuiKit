@@ -1,0 +1,196 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:c="clr-namespace:GpuiKit.Avalonia.Controls">
+
+  <!-- ===== Badge: pill, variant = colour role ===== -->
+  <ControlTheme x:Key="{x:Type c:GkBadge}" TargetType="c:GkBadge">
+    <Setter Property="Background" Value="{DynamicResource GkPrimaryBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource GkPrimaryForeground}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource GkRadiusFull}" />
+    <Setter Property="Padding" Value="8,2" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeXs}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}">
+          <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                            Foreground="{TemplateBinding Foreground}" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:secondary">
+      <Setter Property="Background" Value="{DynamicResource GkSecondaryBackground}" />
+      <Setter Property="Foreground" Value="{DynamicResource GkSecondaryForeground}" />
+    </Style>
+    <Style Selector="^:success">
+      <Setter Property="Background" Value="{DynamicResource GkSuccessBackground}" />
+      <Setter Property="Foreground" Value="{DynamicResource GkSuccessForeground}" />
+    </Style>
+    <Style Selector="^:warning">
+      <Setter Property="Background" Value="{DynamicResource GkWarningBackground}" />
+      <Setter Property="Foreground" Value="{DynamicResource GkWarningForeground}" />
+    </Style>
+    <Style Selector="^:danger">
+      <Setter Property="Background" Value="{DynamicResource GkDangerBackground}" />
+      <Setter Property="Foreground" Value="{DynamicResource GkDangerForeground}" />
+    </Style>
+    <Style Selector="^:info">
+      <Setter Property="Background" Value="{DynamicResource GkInfoBackground}" />
+      <Setter Property="Foreground" Value="{DynamicResource GkInfoForeground}" />
+    </Style>
+    <Style Selector="^:outline">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource GkForeground}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource GkBorder}" />
+    </Style>
+  </ControlTheme>
+
+  <!-- ===== Alert: tinted surface, coloured border, optional title ===== -->
+  <ControlTheme x:Key="{x:Type c:GkAlert}" TargetType="c:GkAlert">
+    <Setter Property="Background" Value="{DynamicResource GkBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource GkForeground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GkBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource GkRadiusLg}" />
+    <Setter Property="Padding" Value="{DynamicResource GkPadMd}" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}">
+          <StackPanel Spacing="4">
+            <TextBlock Name="PART_Title" Text="{TemplateBinding Title}" FontWeight="SemiBold"
+                       Foreground="{TemplateBinding Foreground}" IsVisible="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              Foreground="{TemplateBinding Foreground}" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:success">
+      <Setter Property="BorderBrush" Value="{DynamicResource GkSuccessBackground}" />
+      <Setter Property="Foreground" Value="{DynamicResource GkSuccessBackground}" />
+    </Style>
+    <Style Selector="^:warning">
+      <Setter Property="BorderBrush" Value="{DynamicResource GkWarningBackground}" />
+      <Setter Property="Foreground" Value="{DynamicResource GkWarningBackground}" />
+    </Style>
+    <Style Selector="^:danger">
+      <Setter Property="BorderBrush" Value="{DynamicResource GkDangerBackground}" />
+      <Setter Property="Foreground" Value="{DynamicResource GkDangerBackground}" />
+    </Style>
+    <Style Selector="^:info">
+      <Setter Property="BorderBrush" Value="{DynamicResource GkInfoBackground}" />
+      <Setter Property="Foreground" Value="{DynamicResource GkInfoBackground}" />
+    </Style>
+  </ControlTheme>
+
+  <!-- ===== Card ===== -->
+  <ControlTheme x:Key="{x:Type c:GkCard}" TargetType="c:GkCard">
+    <Setter Property="Background" Value="{DynamicResource GkGroupBoxBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource GkGroupBoxForeground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GkBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource GkRadiusLg}" />
+    <Setter Property="Padding" Value="{DynamicResource GkPadLg}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                BoxShadow="{DynamicResource GkShadowSm}" Padding="{TemplateBinding Padding}">
+          <StackPanel Spacing="12">
+            <TextBlock Text="{TemplateBinding Title}" FontSize="{DynamicResource GkFontSizeLg}" FontWeight="SemiBold"
+                       Foreground="{TemplateBinding Foreground}"
+                       IsVisible="{Binding Title, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                              Foreground="{TemplateBinding Foreground}" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <!-- ===== Avatar ===== -->
+  <ControlTheme x:Key="{x:Type c:GkAvatar}" TargetType="c:GkAvatar">
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="FontSize" Value="{DynamicResource GkFontSizeSm}" />
+    <Setter Property="Background" Value="{DynamicResource GkMutedBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource GkMutedForeground}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <Ellipse Fill="{TemplateBinding Background}" />
+          <TextBlock Text="{TemplateBinding Initials}" Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="{TemplateBinding FontSize}" />
+          <Ellipse>
+            <Ellipse.Fill>
+              <ImageBrush Source="{Binding Source, RelativeSource={RelativeSource TemplatedParent}}" Stretch="UniformToFill" />
+            </Ellipse.Fill>
+          </Ellipse>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+  <!-- ===== Skeleton: pulsing muted block ===== -->
+  <ControlTheme x:Key="{x:Type c:GkSkeleton}" TargetType="c:GkSkeleton">
+    <Setter Property="Height" Value="16" />
+    <Setter Property="Background" Value="{DynamicResource GkSkeletonBackground}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource GkRadiusMd}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" />
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^">
+      <Style.Animations>
+        <Animation Duration="0:0:1.6" IterationCount="Infinite" Easing="SineEaseInOut">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+          <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0.45" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+  </ControlTheme>
+
+  <!-- ===== Spinner: rotating arc ===== -->
+  <ControlTheme x:Key="{x:Type c:GkSpinner}" TargetType="c:GkSpinner">
+    <Setter Property="Width" Value="20" />
+    <Setter Property="Height" Value="20" />
+    <Setter Property="Foreground" Value="{DynamicResource GkPrimaryBackground}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Arc Name="PART_Arc" Stroke="{TemplateBinding Foreground}" StrokeThickness="2.5" StrokeLineCap="Round"
+             StartAngle="0" SweepAngle="270" RenderTransformOrigin="50%,50%" />
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:spinning /template/ Arc#PART_Arc">
+      <Style.Animations>
+        <Animation Duration="0:0:0.9" IterationCount="Infinite">
+          <KeyFrame Cue="0%"><Setter Property="RotateTransform.Angle" Value="0" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="RotateTransform.Angle" Value="360" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+  </ControlTheme>
+
+  <!-- ===== Separator (stock control re-skin) ===== -->
+  <ControlTheme x:Key="GkSeparator" TargetType="Separator">
+    <Setter Property="Background" Value="{DynamicResource GkBorder}" />
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Margin" Value="0,8" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" Height="{TemplateBinding Height}" />
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>

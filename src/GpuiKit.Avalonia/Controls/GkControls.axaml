@@ -5,6 +5,7 @@
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
         <ResourceInclude Source="avares://GpuiKit.Avalonia/Controls/GkButton.axaml" />
+        <ResourceInclude Source="avares://GpuiKit.Avalonia/Controls/GkDisplay.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Styles.Resources>
@@ -12,6 +13,10 @@
   <!-- Default look for GkButton is primary. -->
   <Style Selector="c|GkButton">
     <Setter Property="Theme" Value="{StaticResource GkButtonPrimary}" />
+  </Style>
+
+  <Style Selector="Separator.gk">
+    <Setter Property="Theme" Value="{StaticResource GkSeparator}" />
   </Style>
 
   <!-- Popover surface -->
