@@ -1,5 +1,13 @@
 namespace GpuiKit.Core;
 
+public enum TouchPhase
+{
+    Started,
+    Moved,
+    Ended,
+    Cancelled,
+}
+
 /// <summary>
 /// Selection, snap geometry and loop-runway logic of a carousel. Port of the non-gesture core of <c>CarouselState</c>
 /// (component/src/carousel/state.rs). GPUI's <c>ScrollHandle</c> becomes <see cref="ScrollOffset"/>/<see cref="MaxScrollOffset"/>;
@@ -16,6 +24,39 @@ public sealed class CarouselModel
     private bool _loopLayoutRemovalPending;
     private Point? _loopMotionTarget;
     private bool _looping;
+
+    // gestures (Rust: PointerGesture / ScrollGesture and the settle bookkeeping)
+    private sealed class PointerGesture
+    {
+        public Point StartPosition;
+        public Point StartOffset;
+        public int? StartIndex;
+        public float TotalDelta;
+        public bool AxisLocked;
+    }
+
+    private sealed class ScrollGesture
+    {
+        public Point StartOffset;
+        public int? StartIndex;
+        public float TotalDelta;
+    }
+
+    private PointerGesture? _pointer;
+    private ScrollGesture? _scroll;
+    private bool _ignoreScrollUntilQuiet;
+    private int _scrollSettleEpoch;
+    private bool _suppressPointerClick;
+    private bool _wheelBurstActive;
+    private int _wheelBurstEpoch;
+    private long _now;
+    private readonly List<(long Due, Action Fire)> _timers = new();
+
+    /// <summary>Pointer axis-lock threshold in px (Rust POINTER_AXIS_LOCK_THRESHOLD).</summary>
+    public const float PointerAxisLockThreshold = 2f;
+
+    /// <summary>Quiet period that ends a trackpad gesture (Rust SCROLL_EVENT_SEPARATION, aligned with GPUI OngoingScroll timeout).</summary>
+    public const long ScrollEventSeparationMs = 28;
 
     public CarouselModel(int itemCount)
     {
@@ -82,6 +123,7 @@ public sealed class CarouselModel
             MotionRevision++;
         }
         SelectedIndex = next;
+        CancelInteractions();
     }
 
     public void SetItemCount(int itemCount)
@@ -105,6 +147,7 @@ public sealed class CarouselModel
         _loopLayout = null;
         _loopLayoutRemovalPending = _geometryHasRunway;
         _loopMotionTarget = null;
+        CancelInteractions();
     }
 
     public void SetAxis(Axis axis)
@@ -115,6 +158,7 @@ public sealed class CarouselModel
         _loopLayout = null;
         _loopLayoutRemovalPending = _geometryHasRunway;
         _loopMotionTarget = null;
+        CancelInteractions();
         MotionRevision++;
     }
 
@@ -124,6 +168,7 @@ public sealed class CarouselModel
         _looping = looping;
         UpdateLoopLayout();
         _loopMotionTarget = null;
+        CancelInteractions();
     }
 
     // ---- user-facing selection (emits Change once) ----
@@ -132,6 +177,7 @@ public sealed class CarouselModel
     {
         if (index < 0 || index >= ItemCount)
         {
+            CancelInteractions();
             return false;
         }
         var wrapped = SelectedIndex is { } c && IsLoopWrap(c, index);
@@ -144,12 +190,25 @@ public sealed class CarouselModel
 
     public bool SelectFirst() => SelectIndex(0);
 
-    public bool SelectLast() => ItemCount > 0 && SelectIndex(ItemCount - 1);
+    public bool SelectLast()
+    {
+        if (ItemCount == 0)
+        {
+            CancelInteractions();
+            return false;
+        }
+        return SelectIndex(ItemCount - 1);
+    }
 
     private bool Step(bool next)
     {
-        if (SelectedIndex is not { } current || NavigationIndex(current, next) is not { } index)
+        if (SelectedIndex is not { } current)
         {
+            return false;
+        }
+        if (NavigationIndex(current, next) is not { } index)
+        {
+            CancelInteractions();
             return false;
         }
         return SelectIndexWithWrap(index, IsLoopWrap(current, index));
@@ -162,6 +221,7 @@ public sealed class CarouselModel
             return false;
         }
         RebasePendingLoopMotion();
+        CancelInteractions();
         if (SelectedIndex == clamped)
         {
             return false;
@@ -389,6 +449,8 @@ public sealed class CarouselModel
             if (previous is { RunwayReady: true } prev)
             {
                 ShiftScrollCoordinate(prev.RunwayExtent);
+                _pointer = null;
+                _scroll = null;
                 _loopMotionTarget = null;
                 MotionRevision++;
             }
@@ -420,6 +482,8 @@ public sealed class CarouselModel
     private void ShiftScrollCoordinate(float delta)
     {
         ScrollOffset = SetPrimary(ScrollOffset, PrimaryOffset(ScrollOffset) + delta);
+        if (_pointer is { } pg) pg.StartOffset = SetPrimary(pg.StartOffset, PrimaryOffset(pg.StartOffset) + delta);
+        if (_scroll is { } sg) sg.StartOffset = SetPrimary(sg.StartOffset, PrimaryOffset(sg.StartOffset) + delta);
         if (_loopMotionTarget is { } t)
         {
             _loopMotionTarget = SetPrimary(t, PrimaryOffset(t) + delta);
@@ -458,6 +522,356 @@ public sealed class CarouselModel
         ScrollOffset = real;
         MotionRevision++;
         return real;
+    }
+
+    // ---- interaction state ----
+
+    /// <summary>Whether pointer or trackpad input is currently active.</summary>
+    public bool IsInteracting => _pointer is not null || _scroll is not null;
+
+    public bool HasScrollGesture => _scroll is not null;
+
+    internal Point? PointerStartOffset => _pointer?.StartOffset;
+
+    /// <summary>Whether the active pointer gesture has committed to this axis.</summary>
+    public bool IsPointerDragLocked => _pointer is { AxisLocked: true };
+
+    /// <summary>A cross-axis move cancelled this pointer sequence; the release should be swallowed.</summary>
+    public bool ShouldSuppressPointerClick => _suppressPointerClick;
+
+    /// <summary>True while trackpad events are being ignored (handed to an ancestor scroller) until a quiet period.</summary>
+    public bool IgnoringScrollUntilQuiet => _ignoreScrollUntilQuiet;
+
+    public bool WheelBurstActive => _wheelBurstActive;
+
+    // ---- timers (Rust spawns background timers; here an explicit clock) ----
+
+    /// <summary>Advances the model clock, firing due timers in deadline order.</summary>
+    public void Advance(long ms)
+    {
+        _now += ms;
+        while (_timers.Count > 0)
+        {
+            var next = _timers.Select((t, i) => (t, i)).OrderBy(x => x.t.Due).ThenBy(x => x.i).First();
+            if (next.t.Due > _now) break;
+            _timers.RemoveAt(next.i);
+            next.t.Fire();
+        }
+    }
+
+    private void Schedule(Action fire) => _timers.Add((_now + ScrollEventSeparationMs, fire));
+
+    private void ScheduleScrollSettle()
+    {
+        var epoch = ++_scrollSettleEpoch;
+        Schedule(() =>
+        {
+            if (_scrollSettleEpoch == epoch && _scroll is not null) FinishScroll(false);
+        });
+    }
+
+    private void ScheduleIgnoredScrollRecovery()
+    {
+        var epoch = ++_scrollSettleEpoch;
+        Schedule(() =>
+        {
+            if (_scrollSettleEpoch == epoch) _ignoreScrollUntilQuiet = false;
+        });
+    }
+
+    private void ScheduleWheelBurstEnd()
+    {
+        var epoch = ++_wheelBurstEpoch;
+        Schedule(() =>
+        {
+            if (_wheelBurstEpoch == epoch) _wheelBurstActive = false;
+        });
+    }
+
+    private void InvalidateScrollSettle() => _scrollSettleEpoch++;
+
+    private void CancelInteractions()
+    {
+        var cancelledScroll = _scroll is not null;
+        _pointer = null;
+        _scroll = null;
+        InvalidateScrollSettle();
+        if (cancelledScroll)
+        {
+            _ignoreScrollUntilQuiet = true;
+            ScheduleIgnoredScrollRecovery();
+        }
+    }
+
+    // ---- pointer drag ----
+
+    /// <summary>Begins a pointer drag. Returns false when there is nothing to scroll (fewer than 2 items).</summary>
+    public bool BeginDrag(Point position)
+    {
+        var cancelledScroll = _scroll is not null;
+        _suppressPointerClick = false;
+        if (ItemCount < 2)
+        {
+            return false;
+        }
+        RebasePendingLoopMotion();
+        _pointer = new PointerGesture { StartPosition = position, StartOffset = ScrollOffset, StartIndex = SelectedIndex };
+        if (_scroll is not null)
+        {
+            _ignoreScrollUntilQuiet = true;
+        }
+        _scroll = null;
+        InvalidateScrollSettle();
+        if (cancelledScroll)
+        {
+            ScheduleIgnoredScrollRecovery();
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// Updates the drag after locking it to the carousel axis. Within the 2px dead zone nothing happens; a cross-axis drag cancels this gesture
+    /// (so an ancestor can handle it) and suppresses the click. Returns whether the drag is active and moving this axis.
+    /// </summary>
+    public bool UpdateDrag(Point position)
+    {
+        if (_pointer is not { } gesture)
+        {
+            return false;
+        }
+        var delta = new Point(position.X - gesture.StartPosition.X, position.Y - gesture.StartPosition.Y);
+        var primary = Axis == Axis.Horizontal ? delta.X : delta.Y;
+        if (!gesture.AxisLocked)
+        {
+            var cross = Axis == Axis.Horizontal ? delta.Y : delta.X;
+            if (Math.Max(MathF.Abs(primary), MathF.Abs(cross)) <= PointerAxisLockThreshold)
+            {
+                return false;
+            }
+            if (MathF.Abs(cross) > MathF.Abs(primary))
+            {
+                _pointer = null;
+                _suppressPointerClick = true;
+                return false;
+            }
+            gesture.AxisLocked = true;
+        }
+        gesture.TotalDelta = primary;
+        ScrollOffset = SetPrimary(gesture.StartOffset, ClampedOffset(PrimaryOffset(gesture.StartOffset) + primary));
+        NormalizeLoopCoordinate();
+        return true;
+    }
+
+    /// <summary>Finishes a pointer drag by selecting the nearest item. The offset is left where the drag put it (the snap animation origin).</summary>
+    public bool FinishDrag()
+    {
+        _suppressPointerClick = false;
+        if (_pointer is not { } gesture)
+        {
+            return false;
+        }
+        _pointer = null;
+        return FinishSnapshot(gesture.StartOffset, gesture.StartIndex, gesture.TotalDelta);
+    }
+
+    // ---- trackpad scroll ----
+
+    /// <summary>
+    /// Applies a precise trackpad delta. Returns whether the delta moved the offset or can be consumed by a looping carousel (so the host should not
+    /// pass it on). Ignored while the gesture is handed to an ancestor.
+    /// </summary>
+    public bool HandleScrollDelta(Axis axis, float delta, TouchPhase phase)
+    {
+        if (axis != Axis || ItemCount < 2)
+        {
+            return false;
+        }
+        RebasePendingLoopMotion();
+
+        if (_ignoreScrollUntilQuiet)
+        {
+            switch (phase)
+            {
+                case TouchPhase.Started:
+                    _ignoreScrollUntilQuiet = false;
+                    InvalidateScrollSettle();
+                    break;
+                case TouchPhase.Ended or TouchPhase.Cancelled:
+                    _ignoreScrollUntilQuiet = false;
+                    InvalidateScrollSettle();
+                    return false;
+                default:
+                    ScheduleIgnoredScrollRecovery();
+                    return false;
+            }
+        }
+
+        if (phase == TouchPhase.Started && _scroll is not null)
+        {
+            FinishScroll(false);
+        }
+        if (_scroll is null)
+        {
+            _pointer = null;
+            _scroll = new ScrollGesture { StartOffset = ScrollOffset, StartIndex = SelectedIndex };
+        }
+        _scroll.TotalDelta += delta;
+
+        var previous = ScrollOffset;
+        ScrollOffset = SetPrimary(ScrollOffset, ClampedOffset(PrimaryOffset(ScrollOffset) + delta));
+        NormalizeLoopCoordinate();
+        var moved = ScrollOffset != previous;
+        if (phase is TouchPhase.Started or TouchPhase.Moved)
+        {
+            ScheduleScrollSettle();
+        }
+        return moved || RuntimeLooping;
+    }
+
+    /// <summary>Finishes a precise trackpad gesture. A cancelled gesture restores the original offset and never selects.</summary>
+    public bool FinishScroll(bool cancelled)
+    {
+        InvalidateScrollSettle();
+        if (_ignoreScrollUntilQuiet)
+        {
+            _ignoreScrollUntilQuiet = false;
+            return false;
+        }
+        if (_scroll is not { } gesture)
+        {
+            return false;
+        }
+        _scroll = null;
+        if (cancelled)
+        {
+            ScrollOffset = gesture.StartOffset;
+            return false;
+        }
+        return FinishSnapshot(gesture.StartOffset, gesture.StartIndex, gesture.TotalDelta);
+    }
+
+    /// <summary>Hands a trackpad gesture that began at an edge to an ancestor scroller until it ends or goes quiet.</summary>
+    public void DeferScrollToAncestor()
+    {
+        _scroll = null;
+        InvalidateScrollSettle();
+        _ignoreScrollUntilQuiet = true;
+        ScheduleIgnoredScrollRecovery();
+    }
+
+    /// <summary>
+    /// One mouse-wheel notch. Line deltas carry no phases, so events within one quiet period form a burst that the first event assigns: a step keeps the
+    /// whole burst here; a burst that cannot step belongs to an ancestor. Positive delta = previous.
+    /// </summary>
+    public bool HandleWheelStep(Axis axis, float delta)
+    {
+        if (axis != Axis || delta == 0f)
+        {
+            return false;
+        }
+        if (_ignoreScrollUntilQuiet)
+        {
+            ScheduleIgnoredScrollRecovery();
+            return false;
+        }
+        if (_wheelBurstActive)
+        {
+            ScheduleWheelBurstEnd();
+            return true;
+        }
+        var stepped = delta > 0f ? SelectPrevious() : SelectNext();
+        if (stepped)
+        {
+            _wheelBurstActive = true;
+            ScheduleWheelBurstEnd();
+        }
+        else
+        {
+            _ignoreScrollUntilQuiet = true;
+            ScheduleIgnoredScrollRecovery();
+        }
+        return stepped;
+    }
+
+    private bool FinishSnapshot(Point startOffset, int? startIndex, float totalDelta)
+    {
+        var current = ScrollOffset;
+        int? selected = RuntimeLooping
+            ? LoopBoundaryIndex(startIndex, totalDelta) ?? NearestIndex(current)
+            : NearestIndex(current);
+
+        var changed = false;
+        if (selected is { } index && SelectedIndex != index)
+        {
+            var wrapped = SelectedIndex is { } c && IsLoopWrap(c, index);
+            changed = SelectIndexWithWrap(index, wrapped);
+        }
+        if (selected is null)
+        {
+            ScrollOffset = startOffset;
+        }
+        return changed;
+    }
+
+    /// <summary>A drag of at least a quarter viewport past the first/last item wraps to the opposite end.</summary>
+    private int? LoopBoundaryIndex(int? startIndex, float totalDelta)
+    {
+        if (startIndex is not { } start)
+        {
+            return null;
+        }
+        var threshold = SnapExtent() * 0.25f;
+        if (MathF.Abs(totalDelta) < Math.Max(threshold, 1f))
+        {
+            return null;
+        }
+        if (start == 0 && totalDelta > 0f) return ItemCount > 0 ? ItemCount - 1 : null;
+        if (start + 1 == ItemCount && totalDelta < 0f) return 0;
+        return null;
+    }
+
+    private float SnapExtent() =>
+        _viewport is { } vp ? AlongAxis(vp.Size)
+        : _items.Count > 0 ? AlongAxis(_items[0].Size)
+        : 1f;
+
+    private float ClampedOffset(float value)
+    {
+        var bound = Math.Max(PrimaryOffset(MaxScrollOffset), 0f);
+        return Math.Clamp(value, -bound, 0f);
+    }
+
+    /// <summary>
+    /// Keeps an active gesture inside the middle runway: moving by one full cycle is visually identical (every item is painted in the closest cycle),
+    /// so gesture snapshots move with the offset and continuous input never reaches the finite runway edge.
+    /// </summary>
+    internal bool NormalizeLoopCoordinate()
+    {
+        if (_loopLayout is not { RunwayReady: true } layout || layout.CycleExtent <= 0f
+            || SnapTargetFor(0) is not { } firstT || ItemCount <= 0 || SnapTargetFor(ItemCount - 1) is not { } lastT)
+        {
+            return false;
+        }
+        var first = PrimaryOffset(firstT);
+        var last = PrimaryOffset(lastT);
+        var current = PrimaryOffset(ScrollOffset);
+        var delta = 0f;
+        while (current <= first - layout.CycleExtent)
+        {
+            current += layout.CycleExtent;
+            delta += layout.CycleExtent;
+        }
+        while (current >= last + layout.CycleExtent)
+        {
+            current -= layout.CycleExtent;
+            delta -= layout.CycleExtent;
+        }
+        if (delta == 0f)
+        {
+            return false;
+        }
+        ShiftScrollCoordinate(delta);
+        return true;
     }
 
     // ---- axis helpers ----
