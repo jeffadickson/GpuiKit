@@ -149,3 +149,22 @@ Rust modules with logic that remain unported: `scrollbar` (23 tests, thumb geome
 `nav_stack`, `menu/*`, `setting`, `title_bar`, `marker`, `description_list`, `message_scroller`, `plot/*` (custom chart engine), `highlighter`, `diff`.
 Controls with no Avalonia counterpart yet: menu/context menu, tooltip, hover card, carousel, toggle group, toolbar, color picker UI, form, title bar,
 status bar, description list, scrollbar skin, resizable panels.
+
+## Third pass
+Ported with their Rust tests (same-named xUnit tests; extras marked "Extra"):
+- `scrollbar.rs::ThumbGeometry` -> `ThumbGeometry` (both Rust tests exact). The rest of scrollbar (visibility/hover/idle motion, 21 tests) is NOT ported.
+- `carousel/state.rs` -> `CarouselModel`: selection, silent vs user setters, snap targets, duplicate-snap-point navigation, loop runway/virtual targets.
+  NOT ported: pointer/trackpad gesture tracking, settle timers, wheel bursts (UI layer). GPUI `ScrollHandle` is `ScrollOffset`/`MaxScrollOffset`.
+- `questionnaire/state.rs` -> `QuestionnaireModel`: schema validation, answers, validation/external errors, navigation among enabled items, skip, submit,
+  shortcuts, single-choice hold-then-confirm (`PendingConfirm`/`CompletePendingConfirm`; Rust's 150ms task is the UI's timer), event order.
+  NOT ported: focus-handle logic (`focus_next_answer`, `focused_current_choice`, ...), `move_current_radio` focus-based start (takes the focused choice as a parameter).
+- `motion::Spring`/`spring()` -> `Spring`, `SpringValue`. **The integrator is NOT a port**: Rust delegates to GPUI's `SpringConfig::step` (separate repo, not
+  available). It is an independent exact analytic damped-oscillator step using the same parameters (stiffness (2*pi/response)^2, damping 2*zeta*(2*pi/response)).
+  Numbers can differ from GPUI's; tests assert qualitative behaviour only (monotonic approach, overshoot, velocity carry, settling) plus integrator properties.
+- `motion/sequence.rs` -> `SequenceTracker` (all 9 scenarios, exact values).
+- `color_picker.rs` state -> `ColorPickerModel`, `Hsla` (+ HSL<->RGB conversion written fresh, standard formulas), `HslaHex`. Sliders are plain numbers.
+
+Now NOT ported (remaining): scrollbar motion, overscroll/scroll_bounce physics, resizable, the text-input engine (`input/base` element/state/rope/movement/layout),
+`dock_area`/`tab_group`/`state_convert`/`drag`, `form`, `tooltip`, `hover_card`, `popup`, `focus_trap`, `nav_stack`, `menu/*`, `setting`, `title_bar`, `marker`,
+`description_list`, `message_scroller`, `plot/*`, `highlighter`, `diff`, `MotionReveal`.
+No Avalonia controls were built on the third-pass models yet (Carousel, Questionnaire, ColorPicker UI).

@@ -53,4 +53,5 @@ and every alternate-theme duplicate (Material/Metro/Poison/Crown/Forever/Hope va
 - Batch 4 done (first cut): code editor, markdown, diff, chart, dock.
 - Extensions host done (not a UI component).
 - Second pass done: motion engine, scrolling maths, tree, command palette, sidebar, mask patterns, text selections + undo manager, dock sizing.
-- Remaining (not started): see "Still NOT ported" at the end of PORTING-NOTES.md.
+- Third pass done (models only): thumb geometry, carousel, questionnaire, spring, sequence, color-picker state.
+- Remaining (not started): see "Third pass" at the end of PORTING-NOTES.md.
