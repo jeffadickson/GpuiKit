@@ -152,19 +152,30 @@ status bar, description list, scrollbar skin, resizable panels.
 
 ## Third pass
 Ported with their Rust tests (same-named xUnit tests; extras marked "Extra"):
-- `scrollbar.rs::ThumbGeometry` -> `ThumbGeometry` (both Rust tests exact). The rest of scrollbar (visibility/hover/idle motion, 21 tests) is NOT ported.
+- `scrollbar.rs::ThumbGeometry` -> `ThumbGeometry` (both Rust tests exact). Visibility/hover/idle motion is ported in the fourth pass.
 - `carousel/state.rs` -> `CarouselModel`: selection, silent vs user setters, snap targets, duplicate-snap-point navigation, loop runway/virtual targets.
-  NOT ported: pointer/trackpad gesture tracking, settle timers, wheel bursts (UI layer). GPUI `ScrollHandle` is `ScrollOffset`/`MaxScrollOffset`.
+  Gesture tracking, settle timers and wheel bursts are ported in the fourth pass (explicit ms clock via `Advance`). GPUI `ScrollHandle` is `ScrollOffset`/`MaxScrollOffset`.
 - `questionnaire/state.rs` -> `QuestionnaireModel`: schema validation, answers, validation/external errors, navigation among enabled items, skip, submit,
   shortcuts, single-choice hold-then-confirm (`PendingConfirm`/`CompletePendingConfirm`; Rust's 150ms task is the UI's timer), event order.
-  NOT ported: focus-handle logic (`focus_next_answer`, `focused_current_choice`, ...), `move_current_radio` focus-based start (takes the focused choice as a parameter).
+  Focus logic is ported in the fourth pass (`QuestionnaireModel.Focus` replaces GPUI focus handles).
 - `motion::Spring`/`spring()` -> `Spring`, `SpringValue`. **The integrator is NOT a port**: Rust delegates to GPUI's `SpringConfig::step` (separate repo, not
   available). It is an independent exact analytic damped-oscillator step using the same parameters (stiffness (2*pi/response)^2, damping 2*zeta*(2*pi/response)).
   Numbers can differ from GPUI's; tests assert qualitative behaviour only (monotonic approach, overshoot, velocity carry, settling) plus integrator properties.
 - `motion/sequence.rs` -> `SequenceTracker` (all 9 scenarios, exact values).
 - `color_picker.rs` state -> `ColorPickerModel`, `Hsla` (+ HSL<->RGB conversion written fresh, standard formulas), `HslaHex`. Sliders are plain numbers.
 
-Now NOT ported (remaining): scrollbar motion, overscroll/scroll_bounce physics, resizable, the text-input engine (`input/base` element/state/rope/movement/layout),
+Now NOT ported (remaining): overscroll/scroll_bounce physics, resizable, the text-input engine (`input/base` element/state/rope/movement/layout),
 `dock_area`/`tab_group`/`state_convert`/`drag`, `form`, `tooltip`, `hover_card`, `popup`, `focus_trap`, `nav_stack`, `menu/*`, `setting`, `title_bar`, `marker`,
 `description_list`, `message_scroller`, `plot/*`, `highlighter`, `diff`, `MotionReveal`.
 No Avalonia controls were built on the third-pass models yet (Carousel, Questionnaire, ColorPicker UI).
+
+## Fourth pass
+- `CarouselModel` gestures: pointer drag with axis lock, trackpad scroll phases, settle timer, wheel bursts, deferral to an ancestor, loop wrapping
+  (`CarouselGestureTests`, 23 tests). Time is an explicit millisecond tick fed through `Advance`.
+- `QuestionnaireModel` focus: `Focus`, `FocusNextAnswer`/`FocusPreviousAnswer`, `FocusInvalidItem`, focus-driven `MoveCurrentRadio`, and `HandleKey`
+  (port of `keyboard.rs::handle_key_down`, which has no Rust tests; the C# tests are mine). The old parameter-based `MoveCurrentRadio` was removed.
+- `scrollbar.rs` motion -> `ScrollbarMotion.cs` (`VisibilityAnimation`, `WidthAnimation`, `ScrollbarPolicy`, `ScrollbarInteraction`). Pure logic only;
+  the drawn scrollbar, mouse handling and frame requests are not ported. Tests follow the Rust names, but I ported them from reading the code, not by running it.
+- Still not achievable here: GPUI's own HSL<->RGB conversion (GPUI source unavailable; mine uses standard formulas), a Rust toolchain run, and any manual run.
+  All verification is headless tests.
+- Still no Avalonia controls for Carousel, Questionnaire or the colour-picker UI.
