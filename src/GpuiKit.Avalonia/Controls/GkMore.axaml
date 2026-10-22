@@ -229,4 +229,22 @@
       </ControlTemplate>
     </Setter>
   </ControlTheme>
+
+  <!-- The viewport is a Canvas so the (much wider) track does not inflate the control's desired size; items are sized to it in code. -->
+  <ControlTheme x:Key="{x:Type c:GkCarousel}" TargetType="c:GkCarousel">
+    <Setter Property="MinHeight" Value="160" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" CornerRadius="{DynamicResource GkRadiusMd}" ClipToBounds="True">
+          <Grid>
+            <Canvas Name="PART_Viewport" ClipToBounds="True" Background="Transparent">
+              <StackPanel Name="PART_Track" Orientation="Horizontal" />
+            </Canvas>
+            <Button Name="PART_Previous" Content="&lt;" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8" />
+            <Button Name="PART_Next" Content="&gt;" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8" />
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
 </ResourceDictionary>
