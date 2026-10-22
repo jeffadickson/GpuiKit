@@ -117,15 +117,15 @@ public class GkQuestionnaire : TemplatedControl
             group.GotFocus += (_, ev) => { if (ReferenceEquals(ev.Source, group)) _model.FocusCurrentItem(); };
             foreach (var choice in item.Choices)
             {
-                var toggle = new ToggleButton
+                // Radio for single-answer items, check box for multiple: the model decides what a click means, the look follows the Gk themes.
+                ToggleButton toggle = item.Multiple ? new GkCheckBox() : new GkRadioButton();
+                toggle.Margin = new Thickness(0, 2);
                 {
-                    Content = Label(item, choice),
-                    Tag = choice.Value,
-                    IsChecked = _model.IsChoiceSelected(name, choice.Value),
-                    IsEnabled = !_model.IsChoiceDisabled(name, choice.Value),
-                    HorizontalAlignment = HorizontalAlignment.Stretch,
-                    HorizontalContentAlignment = HorizontalAlignment.Left,
-                };
+                    toggle.Content = Label(item, choice);
+                    toggle.Tag = choice.Value;
+                    toggle.IsChecked = _model.IsChoiceSelected(name, choice.Value);
+                    toggle.IsEnabled = !_model.IsChoiceDisabled(name, choice.Value);
+                }
                 toggle.GotFocus += (_, _) => { if (!_rebuilding) _model.FocusChoice(name, choice.Value); };
                 toggle.Click += (_, _) => OnChoiceClicked(name, choice.Value);
                 group.Children.Add(toggle);
@@ -134,7 +134,7 @@ public class GkQuestionnaire : TemplatedControl
 
             if (item.Input is { } input)
             {
-                var box = new TextBox { Name = "PART_Input", PlaceholderText = input.AccessibilityLabel, Text = _model.InputDraft(name) ?? "", IsEnabled = !input.Disabled };
+                var box = new GkTextBox { Name = "PART_Input", PlaceholderText = input.AccessibilityLabel, Text = _model.InputDraft(name) ?? "", IsEnabled = !input.Disabled };
                 box.GotFocus += (_, _) => { if (!_rebuilding) _model.FocusInput(name); };
                 box.PropertyChanged += (_, change) =>
                 {

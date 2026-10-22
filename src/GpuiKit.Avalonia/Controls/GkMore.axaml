@@ -240,8 +240,8 @@
             <Canvas Name="PART_Viewport" ClipToBounds="True" Background="Transparent">
               <StackPanel Name="PART_Track" Orientation="Horizontal" />
             </Canvas>
-            <Button Name="PART_Previous" Content="&lt;" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8" />
-            <Button Name="PART_Next" Content="&gt;" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8" />
+            <c:GkButton Name="PART_Previous" Theme="{StaticResource GkButtonSecondary}" Content="&lt;" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="8" />
+            <c:GkButton Name="PART_Next" Theme="{StaticResource GkButtonSecondary}" Content="&gt;" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="8" />
           </Grid>
         </Border>
       </ControlTemplate>
@@ -256,10 +256,10 @@
           <TextBlock Name="PART_Progress" Opacity="0.7" />
           <StackPanel Name="PART_Body" Spacing="8" />
           <StackPanel Orientation="Horizontal" Spacing="8">
-            <Button Name="PART_Back" Content="Back" />
-            <Button Name="PART_Skip" Content="Skip" />
-            <Button Name="PART_Next" Content="Next" />
-            <Button Name="PART_Submit" Content="Submit" />
+            <c:GkButton Name="PART_Back" Content="Back" Theme="{StaticResource GkButtonSecondary}" />
+            <c:GkButton Name="PART_Skip" Content="Skip" Theme="{StaticResource GkButtonGhost}" />
+            <c:GkButton Name="PART_Next" Content="Next" Theme="{StaticResource GkButtonSecondary}" />
+            <c:GkButton Name="PART_Submit" Content="Submit" Theme="{StaticResource GkButtonPrimary}" />
           </StackPanel>
         </StackPanel>
       </ControlTemplate>
@@ -271,7 +271,7 @@
     <Setter Property="Template">
       <ControlTemplate>
         <Panel>
-          <ToggleButton Name="PART_Swatch" Padding="4" HorizontalAlignment="Left">
+          <ToggleButton Name="PART_Swatch" Theme="{StaticResource GkPlainToggle}" Padding="2" HorizontalAlignment="Left">
             <Border Name="PART_Preview" Width="28" Height="18" CornerRadius="3" BorderThickness="1" BorderBrush="{DynamicResource GkInputBorder}" />
           </ToggleButton>
           <Popup Name="PART_Popup" PlacementTarget="PART_Swatch" Placement="BottomEdgeAlignedLeft" IsLightDismissEnabled="False">

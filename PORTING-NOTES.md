@@ -180,4 +180,4 @@ No Avalonia controls were built on the third-pass models yet (Carousel, Question
   All verification is headless tests.
 - Avalonia controls now exist: `GkCarousel`, `GkQuestionnaire`, `GkColorPicker` (headless tests + demo gallery section + light/dark screenshots, no manual run).
   Differences: no snap animation and no looping render in the carousel; the colour picker has a fixed 12-colour palette (mine) and no S/L canvas or tabs;
-  the questionnaire uses stock Fluent button styling rather than Gk themes. Real key/pointer/trackpad input is not exercised by tests, only the model.
+  the questionnaire, carousel arrows and colour swatch now use Gk themes (radio/check box, GkTextBox, GkButton). Real key/pointer/trackpad input is not exercised by tests, only the model.
