@@ -247,4 +247,22 @@
       </ControlTemplate>
     </Setter>
   </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:GkQuestionnaire}" TargetType="c:GkQuestionnaire">
+    <Setter Property="Foreground" Value="{DynamicResource GkForeground}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Spacing="10">
+          <TextBlock Name="PART_Progress" Opacity="0.7" />
+          <StackPanel Name="PART_Body" Spacing="8" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Name="PART_Back" Content="Back" />
+            <Button Name="PART_Skip" Content="Skip" />
+            <Button Name="PART_Next" Content="Next" />
+            <Button Name="PART_Submit" Content="Submit" />
+          </StackPanel>
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
 </ResourceDictionary>
