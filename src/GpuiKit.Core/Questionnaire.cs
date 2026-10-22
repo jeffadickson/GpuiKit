@@ -90,6 +90,38 @@ public sealed record QuestionnaireItem(string Name, string AccessibilityLabel)
     public Func<QuestionnaireValidationContext, string?>? Validator { get; init; }
 }
 
+/// <summary>
+/// Where keyboard focus sits within the questionnaire. Replaces GPUI focus handles: the host reports the real focused control through
+/// <see cref="QuestionnaireModel.Focus"/> and the model decides where arrows and shortcuts move it.
+/// </summary>
+public abstract record QuestionnaireFocus
+{
+    private QuestionnaireFocus()
+    {
+    }
+
+    /// <summary>Nothing in this questionnaire is focused.</summary>
+    public sealed record None : QuestionnaireFocus;
+
+    /// <summary>The current item's group element (the container, not an answer).</summary>
+    public sealed record Item : QuestionnaireFocus;
+
+    /// <summary>One of the current item's choices.</summary>
+    public sealed record Choice(string Value) : QuestionnaireFocus;
+
+    /// <summary>The current item's free-form input.</summary>
+    public sealed record Input : QuestionnaireFocus;
+}
+
+/// <summary>A keystroke as the router needs it. <see cref="Key"/> uses GPUI names: "enter", "up", "down", "left", "right", or a character.</summary>
+public sealed record QuestionnaireKey(string Key, bool Control = false, bool Shift = false, bool Alt = false, bool Platform = false, bool IsHeld = false, bool IsImeInProgress = false, bool PreferCharacterInput = false)
+{
+    public int ModifierCount => (Control ? 1 : 0) + (Shift ? 1 : 0) + (Alt ? 1 : 0) + (Platform ? 1 : 0);
+
+    /// <summary>GPUI "secondary" modifier: Cmd on macOS, Ctrl elsewhere.</summary>
+    public bool Secondary(bool isMac) => isMac ? Platform : Control;
+}
+
 public sealed record QuestionnaireProgress(int Current, int Total);
 
 public sealed record QuestionnaireNavigationState(bool PreviousVisible, bool NextVisible, bool SkipVisible, bool SubmitVisible, bool Confirmable);
@@ -146,6 +178,7 @@ public sealed class QuestionnaireModel
     private readonly string? _initialCurrent;
     private int? _current;
     private int? _pendingConfirm;
+    private QuestionnaireFocus _focus = new QuestionnaireFocus.None();
 
     public QuestionnaireModel(IEnumerable<QuestionnaireItem> items)
     {
@@ -564,6 +597,7 @@ public sealed class QuestionnaireModel
         }
         if (!ValidateItem(current))
         {
+            FocusInvalidItem(_items[current].Name);
             return false;
         }
         if (CurrentIndex is not { } ix)
@@ -608,6 +642,7 @@ public sealed class QuestionnaireModel
         if (firstInvalid is { } bad)
         {
             ChangeCurrent(bad);
+            FocusInvalidItem(_items[bad].Name);
             return false;
         }
 
@@ -621,10 +656,210 @@ public sealed class QuestionnaireModel
         return true;
     }
 
-    /// <summary>Radio-group arrow movement (single-answer item): activates the next/previous ENABLED choice, wrapping. Never confirms. Starts from the selected choice.</summary>
-    public bool MoveCurrentRadio(int direction, string? focusedChoice = null)
+
+    // ---- focus model (replaces GPUI focus handles) ----
+
+    /// <summary>Where focus currently is. The host sets it from real focus changes; the model also moves it when it handles keys.</summary>
+    public QuestionnaireFocus Focus
     {
-        if (_current is not { } itemIx || _items[itemIx].Multiple)
+        get => _focus;
+        set => _focus = value;
+    }
+
+    public bool IsCurrentInputFocused => _focus is QuestionnaireFocus.Input && _current is { } c && _items[c].Input is not null;
+
+    /// <summary>Whether the active item's free-form input currently holds text. Decides whether an arrow key moves focus or edits the draft.</summary>
+    public bool CurrentInputHasText => _current is { } c && _items[c].Input is not null && _runtime[c].InputDraft.Trim().Length > 0;
+
+    /// <summary>The focused choice of the current item, if a choice is focused.</summary>
+    public string? FocusedCurrentChoice =>
+        _focus is QuestionnaireFocus.Choice { Value: var v } && _current is { } c && ChoiceIxOpt(c, v) is not null ? v : null;
+
+    /// <summary>Focuses the current item's group element.</summary>
+    public bool FocusCurrentItem()
+    {
+        if (_current is null)
+        {
+            return false;
+        }
+        _focus = new QuestionnaireFocus.Item();
+        return true;
+    }
+
+    public bool FocusChoice(string item, string value)
+    {
+        if (ItemIxOpt(item) is not { } itemIx || ChoiceIxOpt(itemIx, value) is null)
+        {
+            return false;
+        }
+        _focus = new QuestionnaireFocus.Choice(value);
+        return true;
+    }
+
+    public bool FocusInput(string item)
+    {
+        if (ItemIxOpt(item) is not { } ix || _items[ix].Input is null)
+        {
+            return false;
+        }
+        _focus = new QuestionnaireFocus.Input();
+        return true;
+    }
+
+    /// <summary>
+    /// Focuses the most relevant control of an invalid item: the filled input, else the first selected enabled choice, else the first enabled choice,
+    /// else the enabled input, else the item group.
+    /// </summary>
+    public bool FocusInvalidItem(string item)
+    {
+        if (ItemIxOpt(item) is not { } itemIx)
+        {
+            return false;
+        }
+        var rt = _runtime[itemIx];
+        if (rt.Freeform is not null && !rt.InputDisabled && _items[itemIx].Input is not null)
+        {
+            _focus = new QuestionnaireFocus.Input();
+            return true;
+        }
+        for (var i = 0; i < _items[itemIx].Choices.Count; i++)
+        {
+            if (rt.Choices.Contains(_items[itemIx].Choices[i].Value) && !rt.ChoiceDisabled[i])
+            {
+                _focus = new QuestionnaireFocus.Choice(_items[itemIx].Choices[i].Value);
+                return true;
+            }
+        }
+        var firstEnabled = Array.FindIndex(rt.ChoiceDisabled, d => !d);
+        if (firstEnabled >= 0)
+        {
+            _focus = new QuestionnaireFocus.Choice(_items[itemIx].Choices[firstEnabled].Value);
+            return true;
+        }
+        if (!rt.InputDisabled && _items[itemIx].Input is not null)
+        {
+            _focus = new QuestionnaireFocus.Input();
+            return true;
+        }
+        _focus = new QuestionnaireFocus.Item();
+        return true;
+    }
+
+    public bool FocusPreviousAnswer() => FocusAdjacentAnswer(-1);
+
+    public bool FocusNextAnswer() => FocusAdjacentAnswer(1);
+
+    private abstract record Target
+    {
+        private Target()
+        {
+        }
+
+        public sealed record ChoiceTarget(int Index) : Target;
+
+        public sealed record InputTarget : Target;
+    }
+
+    /// <summary>
+    /// Moves focus to the previous/next answer control (enabled choices then the input), wrapping. From the item group it first lands on an existing answer.
+    /// Inside a radio group moving to another radio is left to <see cref="MoveCurrentRadio"/> (returns false). Moving onto a single-answer radio selects it.
+    /// </summary>
+    private bool FocusAdjacentAnswer(int direction)
+    {
+        if (_current is not { } itemIx)
+        {
+            return false;
+        }
+        if (IsCurrentInputFocused && CurrentInputHasText)
+        {
+            return false;
+        }
+        var rt = _runtime[itemIx];
+        var item = _items[itemIx];
+
+        var targets = new List<Target>();
+        for (var i = 0; i < item.Choices.Count; i++)
+        {
+            if (!rt.ChoiceDisabled[i]) targets.Add(new Target.ChoiceTarget(i));
+        }
+        if (item.Input is not null && !rt.InputDisabled)
+        {
+            targets.Add(new Target.InputTarget());
+        }
+        if (targets.Count == 0)
+        {
+            return false;
+        }
+
+        int? focused = null;
+        for (var t = 0; t < targets.Count; t++)
+        {
+            var isFocused = targets[t] switch
+            {
+                Target.ChoiceTarget c => _focus is QuestionnaireFocus.Choice { Value: var v } && v == item.Choices[c.Index].Value,
+                _ => IsCurrentInputFocused,
+            };
+            if (isFocused) { focused = t; break; }
+        }
+
+        // From the item group, land on an existing answer first (last one going back, first one going forward).
+        if (focused is null && _focus is QuestionnaireFocus.Item)
+        {
+            var filled = new List<int>();
+            for (var t = 0; t < targets.Count; t++)
+            {
+                if (targets[t] is Target.ChoiceTarget c && rt.Choices.Contains(item.Choices[c.Index].Value)) filled.Add(t);
+                else if (targets[t] is Target.InputTarget && rt.Freeform is not null) filled.Add(t);
+            }
+            int? filledIx = direction < 0 ? (filled.Count > 0 ? filled[^1] : null) : (filled.Count > 0 ? filled[0] : null);
+            if (filledIx is { } fi)
+            {
+                _focus = targets[fi] is Target.ChoiceTarget c2
+                    ? new QuestionnaireFocus.Choice(item.Choices[c2.Index].Value)
+                    : new QuestionnaireFocus.Input();
+                return true;
+            }
+        }
+
+        int targetIx;
+        if (focused is { } f)
+        {
+            targetIx = direction < 0 ? (f == 0 ? targets.Count - 1 : f - 1) : (f + 1) % targets.Count;
+        }
+        else
+        {
+            targetIx = direction < 0 ? targets.Count - 1 : 0;
+        }
+
+        // Radio-to-radio movement belongs to the radio group (MoveCurrentRadio); crossing to/from the input stays here.
+        if (!item.Multiple && focused is { } fo && targets[fo] is Target.ChoiceTarget && targets[targetIx] is Target.ChoiceTarget)
+        {
+            return false;
+        }
+
+        switch (targets[targetIx])
+        {
+            case Target.ChoiceTarget c3:
+                if (!item.Multiple)
+                {
+                    ActivateChoice(item.Name, item.Choices[c3.Index].Value);
+                }
+                _focus = new QuestionnaireFocus.Choice(item.Choices[c3.Index].Value);
+                break;
+            default:
+                _focus = new QuestionnaireFocus.Input();
+                break;
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// Radio-group arrow movement (single-answer item, input not focused): activates the next/previous ENABLED choice, wrapping, and focuses it. Never confirms.
+    /// Starts from the focused choice, else the selected one, else the first (down) or last (up).
+    /// </summary>
+    public bool MoveCurrentRadio(int direction)
+    {
+        if (_current is not { } itemIx || _items[itemIx].Multiple || IsCurrentInputFocused)
         {
             return false;
         }
@@ -633,10 +868,17 @@ public sealed class QuestionnaireModel
         {
             return false;
         }
-        int? current = focusedChoice is not null
-            ? enabled.FindIndex(i => _items[itemIx].Choices[i].Value == focusedChoice) is var f && f >= 0 ? f : null
-            : null;
-        current ??= enabled.FindIndex(i => _runtime[itemIx].Choices.Contains(_items[itemIx].Choices[i].Value)) is var s && s >= 0 ? s : null;
+        int? current = null;
+        if (FocusedCurrentChoice is { } fc)
+        {
+            var pos = enabled.FindIndex(i => _items[itemIx].Choices[i].Value == fc);
+            if (pos >= 0) current = pos;
+        }
+        if (current is null)
+        {
+            var pos = enabled.FindIndex(i => _runtime[itemIx].Choices.Contains(_items[itemIx].Choices[i].Value));
+            if (pos >= 0) current = pos;
+        }
         var target = (current, direction < 0) switch
         {
             ({ } ix, true) => ix == 0 ? enabled.Count - 1 : ix - 1,
@@ -644,8 +886,74 @@ public sealed class QuestionnaireModel
             (null, true) => enabled.Count - 1,
             (null, false) => 0,
         };
-        ActivateChoice(_items[itemIx].Name, _items[itemIx].Choices[enabled[target]].Value);
+        var choice = _items[itemIx].Choices[enabled[target]].Value;
+        ActivateChoice(_items[itemIx].Name, choice);
+        _focus = new QuestionnaireFocus.Choice(choice);
         return true;
+    }
+
+    /// <summary>Whether the focused answer already holds an answer, so Enter may confirm.</summary>
+    private bool FocusedAnswerIsFilled()
+    {
+        if (CurrentItem is not { } item)
+        {
+            return false;
+        }
+        if (IsCurrentInputFocused)
+        {
+            return Answer(item)?.Freeform is not null;
+        }
+        return FocusedCurrentChoice is { } v && IsChoiceSelected(item, v);
+    }
+
+    /// <summary>
+    /// Routes a key press to questionnaire behaviour and reports whether it was consumed. Contract: arrows move between answers and items, Enter confirms a
+    /// filled answer, a bare letter or digit activates a shortcut; Secondary+Enter always confirms. Port of <c>handle_key_down</c> in keyboard.rs.
+    /// </summary>
+    public bool HandleKey(QuestionnaireKey e, bool isMac = false)
+    {
+        if (e.IsHeld || e.PreferCharacterInput || e.IsImeInProgress)
+        {
+            return false;
+        }
+        var key = e.Key;
+        var inputFocused = IsCurrentInputFocused;
+        var inputHasText = inputFocused && CurrentInputHasText;
+        var singleRadioFocused = CurrentItem is { } ci
+            && ItemDefinition(ci) is { Multiple: false }
+            && FocusedCurrentChoice is not null;
+
+        if (key == "enter" && e.Secondary(isMac) && e.ModifierCount == 1)
+        {
+            return ConfirmCurrent();
+        }
+        if (e.ModifierCount != 0)
+        {
+            return false;
+        }
+        if (inputFocused)
+        {
+            return key switch
+            {
+                "enter" when FocusedAnswerIsFilled() => ConfirmCurrent(),
+                "up" when !inputHasText => FocusPreviousAnswer(),
+                "down" when !inputHasText => FocusNextAnswer(),
+                _ => false,
+            };
+        }
+        return key switch
+        {
+            "up" => FocusPreviousAnswer() || (singleRadioFocused && MoveCurrentRadio(-1)),
+            "down" => FocusNextAnswer() || (singleRadioFocused && MoveCurrentRadio(1)),
+            "left" when singleRadioFocused => MoveCurrentRadio(-1),
+            "right" when singleRadioFocused => MoveCurrentRadio(1),
+            "left" => GoPrevious(),
+            "right" when Navigation.Confirmable => GoNext(),
+            "right" => false,
+            "enter" when FocusedAnswerIsFilled() => ConfirmCurrent(),
+            "enter" => false,
+            _ => ActivateShortcut(key),
+        };
     }
 
     // ---- internals ----
@@ -659,6 +967,7 @@ public sealed class QuestionnaireModel
         _pendingConfirm = null;
         var previous = _current is { } p ? _items[p].Name : null;
         _current = next;
+        FocusCurrentItem();
         Event?.Invoke(new QuestionnaireEvent.CurrentItemChanged(previous, next is { } n ? _items[n].Name : null));
     }
 
