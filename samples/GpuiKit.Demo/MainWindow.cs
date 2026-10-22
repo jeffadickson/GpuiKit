@@ -47,6 +47,7 @@ public class MainWindow : Window
         body.Children.Add(Section("Pagination, time field, toasts", Composites()));
         body.Children.Add(Section("Navigation & misc", Misc()));
         body.Children.Add(Section("Calendar & date picker", Dates()));
+        body.Children.Add(Section("Carousel, questionnaire, colour picker", Models()));
         body.Children.Add(Section("Integrations: editor, markdown, diff, chart", Integrations()));
         body.Children.Add(Section("Popover / Dialog", OverlayRow()));
         body.Children.Add(Section("Table (10,000 rows, virtualized)", Table()));
@@ -255,6 +256,55 @@ public class MainWindow : Window
                 new GkMarkdown { Source = "## Markdown\n\nRendered with **Markdown.Avalonia**: lists, `code`, [links](https://example.com).\n\n- one\n- two", Height = 140 },
                 new Border { Height = 150, Child = new GkDiffView { OldText = "alpha\nbeta\ngamma", NewText = "alpha\nBETA\ngamma\ndelta" }, BorderThickness = new Thickness(1), [!Border.BorderBrushProperty] = new DynamicResourceExtension("GkBorder") },
                 chart,
+            },
+        };
+    }
+
+    private Control Models()
+    {
+        var carousel = new GkCarousel { Height = 140, Width = 420, HorizontalAlignment = HorizontalAlignment.Left };
+        foreach (var (text, color) in new[] { ("Slide one", "#3b82f6"), ("Slide two", "#22c55e"), ("Slide three", "#f97316") })
+        {
+            carousel.Items.Add(new Border
+            {
+                Background = new SolidColorBrush(Color.Parse(color)),
+                Child = new TextBlock { Text = text, Foreground = Brushes.White, FontSize = 22, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+            });
+        }
+
+        var questionnaire = new GkQuestionnaire
+        {
+            Width = 420,
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Model = new QuestionnaireModel(new[]
+            {
+                new QuestionnaireItem("lang", "Which language do you use most?")
+                {
+                    Required = true,
+                    Choices = new[] { new QuestionnaireChoice("rust", "Rust"), new QuestionnaireChoice("cs", "C#"), new QuestionnaireChoice("other", "Something else") },
+                    Input = new QuestionnaireInput("Tell us more"),
+                },
+                new QuestionnaireItem("why", "What do you build?")
+                {
+                    Multiple = true,
+                    Choices = new[] { new QuestionnaireChoice("ui", "Desktop UI"), new QuestionnaireChoice("cli", "Command-line tools") },
+                },
+            }).WithShortcuts(QuestionnaireShortcutMode.Letters),
+        };
+        questionnaire.Model!.ActivateChoice("lang", "cs");
+
+        return new StackPanel
+        {
+            Spacing = 16,
+            Children =
+            {
+                carousel,
+                questionnaire,
+                new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children =
+                {
+                    new TextBlock { Text = "Colour", VerticalAlignment = VerticalAlignment.Center },
+                    new GkColorPicker { Color = Color.Parse("#3b82f6") },
+                } },
             },
         };
     }
