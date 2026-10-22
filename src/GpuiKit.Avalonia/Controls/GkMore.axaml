@@ -265,4 +265,29 @@
       </ControlTemplate>
     </Setter>
   </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type c:GkColorPicker}" TargetType="c:GkColorPicker">
+    <Setter Property="Foreground" Value="{DynamicResource GkForeground}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <ToggleButton Name="PART_Swatch" Padding="4" HorizontalAlignment="Left">
+            <Border Name="PART_Preview" Width="28" Height="18" CornerRadius="3" BorderThickness="1" BorderBrush="{DynamicResource GkInputBorder}" />
+          </ToggleButton>
+          <Popup Name="PART_Popup" PlacementTarget="PART_Swatch" Placement="BottomEdgeAlignedLeft" IsLightDismissEnabled="False">
+            <Border Background="{DynamicResource GkPopoverBackground}" BorderBrush="{DynamicResource GkInputBorder}" BorderThickness="1" CornerRadius="6" Padding="10" Width="240">
+              <StackPanel Spacing="6">
+                <WrapPanel Name="PART_Palette" />
+                <Slider Name="PART_H" />
+                <Slider Name="PART_S" />
+                <Slider Name="PART_L" />
+                <Slider Name="PART_A" />
+                <TextBox Name="PART_Hex" PlaceholderText="#rrggbb" />
+              </StackPanel>
+            </Border>
+          </Popup>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
 </ResourceDictionary>
