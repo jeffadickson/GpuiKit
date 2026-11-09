@@ -194,3 +194,7 @@ No Avalonia controls were built on the third-pass models yet (Carousel, Question
   Differences: Rust's sealed `PlotValue` (f32/f64/Decimal) becomes `IFloatingPoint<T>` (float/double/decimal; also Half, which Rust does not allow); Rust builders that
   consume `self` are fluent mutators; `Option<f32>` is `float?`. Rust `as` casts saturate (NaN -> 0), which C# leaves unspecified, so `SaturatingCast` reproduces them
   (the extras cover infinity/NaN, which the Rust tests do not). Built and tested on net8.0: the net11.0 switch is NOT done (no .NET 11 SDK installed; the install was blocked).
+- **Target framework is now net11.0** (`Directory.Build.props`). The SDK in use is 11.0.100-rc.3.26522.148, a release candidate, installed at
+  `C:\Users\dickson\.dotnet11` and NOT on PATH: set `DOTNET_ROOT` and put that folder first on PATH (or call its `dotnet.exe`) to build. All four test projects
+  pass on it (Core 575, Extensions 15, Integrations 10, Avalonia 111). Avalonia 12.1.4 and the other packages still target net8.0 and ran without changes.
+  Re-run everything when .NET 11 goes final.
