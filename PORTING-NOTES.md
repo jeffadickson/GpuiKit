@@ -190,3 +190,7 @@ No Avalonia controls were built on the third-pass models yet (Carousel, Question
   Rust `Instant` becomes a `TimeSpan` offset (sub-millisecond draw times need finer than the ms ticks used elsewhere). NOT ported: GPUI's `FrameTimingCollector`
   (hosts feed `FrameEvent`s to `Tick`) and the sysinfo `ResourceProbe` / GPU / memory probes. `f32::EPSILON` is spelled out in tests (C# `float.Epsilon` is not it).
 - Why this one: `focus_trap`, `nav_stack` and `hover_card` have no Rust tests, `tooltip` has one, and `range_highlight`/`attachment` are tied to GPUI types.
+- `plot/scale/*` -> `PlotScales.cs`: `ScaleLinear<T>`, `ScaleBand<T>`, `ScalePoint<T>`, `ScaleOrdinal<D,R>`, `IScale<T>`; all 25 Rust tests (+4 extras).
+  Differences: Rust's sealed `PlotValue` (f32/f64/Decimal) becomes `IFloatingPoint<T>` (float/double/decimal; also Half, which Rust does not allow); Rust builders that
+  consume `self` are fluent mutators; `Option<f32>` is `float?`. Rust `as` casts saturate (NaN -> 0), which C# leaves unspecified, so `SaturatingCast` reproduces them
+  (the extras cover infinity/NaN, which the Rust tests do not). Built and tested on net8.0: the net11.0 switch is NOT done (no .NET 11 SDK installed; the install was blocked).
