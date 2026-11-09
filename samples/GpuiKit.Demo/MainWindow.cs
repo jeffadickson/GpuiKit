@@ -262,7 +262,7 @@ public class MainWindow : Window
 
     private Control Models()
     {
-        var carousel = new GkCarousel { Height = 140, Width = 420, HorizontalAlignment = HorizontalAlignment.Left };
+        var carousel = new GkCarousel { IsLooping = true, Height = 140, Width = 420, HorizontalAlignment = HorizontalAlignment.Left };
         foreach (var (text, color) in new[] { ("Slide one", "#3b82f6"), ("Slide two", "#22c55e"), ("Slide three", "#f97316") })
         {
             carousel.Items.Add(new Border
