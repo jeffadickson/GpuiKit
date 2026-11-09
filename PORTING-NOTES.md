@@ -181,3 +181,12 @@ No Avalonia controls were built on the third-pass models yet (Carousel, Question
 - Avalonia controls now exist: `GkCarousel`, `GkQuestionnaire`, `GkColorPicker` (headless tests + demo gallery section + light/dark screenshots, no manual run).
   Differences: no snap animation and no looping render in the carousel; the colour picker has a fixed 12-colour palette (mine) and no S/L canvas or tabs;
   the questionnaire, carousel arrows and colour swatch now use Gk themes (radio/check box, GkTextBox, GkButton). Real key/pointer/trackpad input is not exercised by tests, only the model.
+
+## Fifth pass
+- `GkCarousel` gaps closed: eased snap (ease-out-cubic, `SnapDuration`, default 250ms, 0 = jump), looping (`IsLooping`) rendered with the model's runway and per-item
+  cycle shifts (`LoopItemOffset`), wraps animate to the model's virtual target in the adjacent cycle. Assumes no gap between items, which the control guarantees by
+  sizing items to the viewport. The easing curve is my choice (Rust animates in the host's motion layer). Not verified by hand: real drag/wheel/trackpad input.
+- `crates/fps/src/sampler.rs` -> `FrameSampler.cs`: `FrameSampler`, `ResourceHistory`, `ResourceSample`, all 23 Rust tests (+4 extras for `Tick`).
+  Rust `Instant` becomes a `TimeSpan` offset (sub-millisecond draw times need finer than the ms ticks used elsewhere). NOT ported: GPUI's `FrameTimingCollector`
+  (hosts feed `FrameEvent`s to `Tick`) and the sysinfo `ResourceProbe` / GPU / memory probes. `f32::EPSILON` is spelled out in tests (C# `float.Epsilon` is not it).
+- Why this one: `focus_trap`, `nav_stack` and `hover_card` have no Rust tests, `tooltip` has one, and `range_highlight`/`attachment` are tied to GPUI types.
