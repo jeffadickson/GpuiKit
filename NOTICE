@@ -1,7 +1,6 @@
 GpuiKit
 
-This project is a C# / Avalonia port of gpui-kit 0.8.0 (https://github.com/longbridge/gpui-component lineage; see the upstream
-repository for the authoritative source), Copyright 2024 - 2026 Longbridge <https://longbridge.com>, licensed under the Apache License, Version 2.0.
+This project is a C# / Avalonia port of gpui-kit 0.8.0 (https://github.com/longbridge/gpui-kit), Copyright 2024 - 2026 Longbridge <https://longbridge.com>, licensed under the Apache License, Version 2.0.
 
 Logic, behaviour and tests are ported from the upstream Rust sources (tests are ported one-to-one, with PascalCase names). The
 list of deliberate behavioural differences is in PORTING-NOTES.md. This port is not affiliated with or endorsed by the upstream authors.
