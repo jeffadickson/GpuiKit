@@ -34,7 +34,7 @@ public class App : Application
             var i = Array.IndexOf(args, "--screenshot");
             if (i >= 0 && i + 1 < args.Length)
             {
-                if (!args.Contains("overlays")) window.Height = 2600; // taller than the gallery so one capture shows everything
+                if (!args.Contains("overlays") && !args.Contains("tooltips")) window.Height = 3000; // taller than the gallery so one capture shows everything
                 if (args.Contains("dark")) window.RequestedThemeVariant = ThemeVariant.Dark;
                 window.Opened += async (_, _) =>
                 {
@@ -42,13 +42,22 @@ public class App : Application
                     Dispatcher.UIThread.RunJobs();
                     // `overlays` captures the whole window with a dialog, toast and popover open instead of the gallery body.
                     var overlays = args.Contains("overlays");
+                    if (args.Contains("tooltips"))
+                    {
+                        window.ScrollToTooltips();
+                        await Task.Delay(300);
+                        Dispatcher.UIThread.RunJobs();
+                        window.OpenTooltipsForCapture();
+                        await Task.Delay(400);
+                        Dispatcher.UIThread.RunJobs();
+                    }
                     if (overlays)
                     {
                         window.OpenOverlaysForCapture();
                         await Task.Delay(600);
                         Dispatcher.UIThread.RunJobs();
                     }
-                    global::Avalonia.Controls.Control target = overlays ? window : window.Gallery; // full content height, independent of the screen size
+                    global::Avalonia.Controls.Control target = overlays || args.Contains("tooltips") ? window : window.Gallery; // full content height, independent of the screen size
                     var size = new PixelSize((int)Math.Ceiling(target.Bounds.Width), (int)Math.Ceiling(target.Bounds.Height));
                     using var bitmap = new RenderTargetBitmap(size);
                     bitmap.Render(target);

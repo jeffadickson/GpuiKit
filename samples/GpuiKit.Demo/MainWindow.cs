@@ -19,6 +19,8 @@ public class MainWindow : Window
     public StackPanel Gallery { get; }
 
     private readonly TextBlock _status = new() { Text = "Ready" };
+    private Control? _tooltipTrigger;
+    private GkHoverCard? _card;
 
     public MainWindow()
     {
@@ -47,6 +49,7 @@ public class MainWindow : Window
         body.Children.Add(Section("Pagination, time field, toasts", Composites()));
         body.Children.Add(Section("Navigation & misc", Misc()));
         body.Children.Add(Section("Calendar & date picker", Dates()));
+        body.Children.Add(Section("Tooltip & hover card", TooltipsAndCards()));
         body.Children.Add(Section("Carousel, questionnaire, colour picker", Models()));
         body.Children.Add(Section("Integrations: editor, markdown, diff, chart", Integrations()));
         body.Children.Add(Section("Popover / Dialog", OverlayRow()));
@@ -224,6 +227,27 @@ public class MainWindow : Window
         _dialog!.IsOpen = true;
     }
 
+    /// <summary>Scrolls the tooltip row to the middle of the window so a whole-window capture shows it.</summary>
+    public void ScrollToTooltips() => _tooltipTrigger?.BringIntoView(new global::Avalonia.Rect(-40, -120, 400, 300));
+
+    /// <summary>Shows the first tooltip and the hover card for screenshot capture (a capture has no pointer to hover with).</summary>
+    public void OpenTooltipsForCapture()
+    {
+        if (_tooltipTrigger is { } trigger && GkTooltip.HostFor(trigger) is { } host)
+        {
+            GkTooltip.SetShowDelay(trigger, 0);
+            trigger.RaiseEvent(new global::Avalonia.Input.PointerEventArgs(global::Avalonia.Input.InputElement.PointerEnteredEvent, trigger,
+                new global::Avalonia.Input.Pointer(1, global::Avalonia.Input.PointerType.Mouse, true), trigger, new global::Avalonia.Point(5, 5),
+                0, new global::Avalonia.Input.PointerPointProperties(), global::Avalonia.Input.KeyModifiers.None));
+            host.Step(200);
+        }
+        if (_card is { } card)
+        {
+            card.Model.OnTriggerHover(true);
+            card.Step(600);
+        }
+    }
+
     private static Control Dates()
     {
         var cal = new GkCalendar { SelectedDate = new DateOnly(2026, 10, 21) };
@@ -258,6 +282,31 @@ public class MainWindow : Window
                 chart,
             },
         };
+    }
+
+    private Control TooltipsAndCards()
+    {
+        var save = new GkButton { Content = "Hover for tooltip" };
+        _tooltipTrigger = save;
+        GkTooltip.SetTip(save, "Save the document");
+        var below = new GkButton { Content = "Tooltip below", Theme = (ControlTheme)Application.Current!.FindResource("GkButtonSecondary")! };
+        GkTooltip.SetTip(below, "Placed below the trigger");
+        GkTooltip.SetPlacement(below, Placement.Bottom);
+        var card = new GkHoverCard
+        {
+            Content = new TextBlock { Text = "@gpuikit", TextDecorations = TextDecorations.Underline, VerticalAlignment = VerticalAlignment.Center },
+            CardContent = new StackPanel
+            {
+                Width = 220, Spacing = 4,
+                Children =
+                {
+                    new TextBlock { Text = "GpuiKit", FontWeight = FontWeight.SemiBold },
+                    new TextBlock { Text = "C# / Avalonia port of gpui-kit. Opens after 600ms, closes 300ms after you leave.", TextWrapping = TextWrapping.Wrap },
+                },
+            },
+        };
+        _card = card;
+        return new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, Margin = new Thickness(0, 60, 0, 120), Children = { save, below, card } };
     }
 
     private Control Models()

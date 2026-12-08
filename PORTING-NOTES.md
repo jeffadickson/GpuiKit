@@ -198,3 +198,18 @@ No Avalonia controls were built on the third-pass models yet (Carousel, Question
   `C:\Users\dickson\.dotnet11` and NOT on PATH: set `DOTNET_ROOT` and put that folder first on PATH (or call its `dotnet.exe`) to build. All four test projects
   pass on it (Core 575, Extensions 15, Integrations 10, Avalonia 111). Avalonia 12.1.4 and the other packages still target net8.0 and ran without changes.
   Re-run everything when .NET 11 goes final.
+
+## Sixth pass
+- `base/src/hover_card.rs` -> `HoverCardModel` (all 3 Rust tests) and `base/src/tooltip.rs` lifecycle -> `TooltipModel.cs` (`TooltipDefaults`, `TooltipRequest`,
+  `TooltipTransition`, `TooltipOverlayModel`; all 4 Rust tests), plus 14 extras. The Rust tests are GPUI window tests (mouse moves, a fake clock, draws); the C#
+  versions drive the model directly with the same delays and assert the same outcomes ("content is drawn" == the model is open). Delays run on an explicit
+  millisecond clock (`Advance`), as for the carousel.
+- Controls: `GkTooltip` (attached `Tip`/`Placement`/`ShowDelay` on any control, host per window) and `GkHoverCard` (trigger = `Content`, card = `CardContent`,
+  positioned by `GkPopover`). 12 control tests. Real pointer hover is not simulated by headless Avalonia, so those tests raise the same pointer events the handlers
+  subscribe to and step the lifecycle clock. Not tested: the timer cadence, how the animations look, a real mouse.
+- Differences: the Avalonia tooltip is separate from Avalonia's own `ToolTip.Tip`. Not ported: the key-binding hint (`Kbd`) beside the tooltip text; touch detection for
+  the tooltip (Rust disables it on iOS/Android; here `OperatingSystem.IsAndroid/IsIOS` is used); the unstyled `Tooltip`/`TooltipPositioner` elements (Positioner is called
+  directly); the 7 component-layer GPUI tests that exercise trigger wiring (press dismissal, removed triggers, drift) are covered by 6 control tests of my own, not ported
+  one-to-one. A hover card's popover also closes on Escape or a press outside in hover mode, which Rust does only in tap mode. The card is anchored by Placement/Align
+  rather than GPUI `Anchor`.
+- Repo check: every `Gk*` control class and source file that existed before this pass was already tracked and pushed.

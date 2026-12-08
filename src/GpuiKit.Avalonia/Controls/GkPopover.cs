@@ -53,6 +53,9 @@ public class GkPopover : ContentControl
 
     public double ViewportMargin { get => GetValue(ViewportMarginProperty); set => SetValue(ViewportMarginProperty, value); }
 
+    /// <summary>Raised with the popup's surface when it opens and with null when it closes (hover tracking and tests hook the surface).</summary>
+    internal event Action<Border?>? SurfaceChanged;
+
     /// <summary>The placement actually used after flipping; null while closed.</summary>
     public Placement? ResolvedPlacement { get; private set; }
 
@@ -99,6 +102,7 @@ public class GkPopover : ContentControl
         _topLevel!.AddHandler(InputElement.PointerPressedEvent, OnOutsidePress, RoutingStrategies.Tunnel, handledEventsToo: true);
         _topLevel.AddHandler(InputElement.KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
         Reposition();
+        SurfaceChanged?.Invoke(_popup);
     }
 
     private void Close()
@@ -116,6 +120,7 @@ public class GkPopover : ContentControl
         _topLevel = null;
         ResolvedPlacement = null;
         ResolvedBounds = null;
+        SurfaceChanged?.Invoke(null);
     }
 
     /// <summary>Recomputes the position from current trigger and popup geometry.</summary>

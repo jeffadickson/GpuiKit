@@ -294,6 +294,18 @@
   <Style Selector="StackPanel.gk-tree-row TextBlock"><Setter Property="Foreground" Value="{DynamicResource GkForeground}" /></Style>
 
   <!-- Popover surface -->
+  <!-- Tooltip surface: py_0p5 px_2, text_sm, border, shadow_md, radius (component/src/tooltip.rs). The 12px margin (m_3) is set in code. -->
+  <Style Selector="Border.gk-tooltip">
+    <Setter Property="Background" Value="{DynamicResource GkPopoverBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GkBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource GkRadiusMd}" />
+    <Setter Property="Padding" Value="8,2" />
+    <Setter Property="BoxShadow" Value="{DynamicResource GkShadowMd}" />
+    <Setter Property="TextElement.Foreground" Value="{DynamicResource GkPopoverForeground}" />
+    <Setter Property="TextElement.FontSize" Value="{DynamicResource GkFontSizeSm}" />
+  </Style>
+
   <Style Selector="Border.gk-popover">
     <Setter Property="Background" Value="{DynamicResource GkPopoverBackground}" />
     <Setter Property="BorderBrush" Value="{DynamicResource GkBorder}" />
